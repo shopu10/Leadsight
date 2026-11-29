@@ -1,10 +1,10 @@
-"""LeadSight — Parent-Friendly Childhood Lead Exposure Risk Assessment System for Bangladesh."""
+"""LeadSight — Parent-Friendly Childhood Lead Exposure Risk Assessment & 4-Model Dashboard."""
 
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from src.inference import load_bundle, predict_and_explain
@@ -12,6 +12,14 @@ from src.inference import load_bundle, predict_and_explain
 REPO_DIR = Path(__file__).resolve().parent
 BENCHMARK_CSV = REPO_DIR / "docs" / "benchmark_results.csv"
 SUMMARY_JSON = REPO_DIR / "docs" / "production_model_summary.json"
+CURVES_JSON = REPO_DIR / "docs" / "model_curves.json"
+
+MODEL_COLORS = {
+    "LogisticRegression": "#2ecc71",
+    "HistGradientBoosting": "#3498db",
+    "RandomForest": "#f39c12",
+    "MLP_NeuralNet": "#e74c3c",
+}
 
 st.set_page_config(
     page_title="LeadSight Bangladesh — Childhood Lead Risk Screener",
@@ -25,32 +33,278 @@ def get_bundle():
     return load_bundle()
 
 
+@st.cache_data
+def get_curves():
+    if CURVES_JSON.exists():
+        return json.loads(CURVES_JSON.read_text(encoding="utf-8"))
+    return None
+
+
+def style_plotly(fig: go.Figure, height: int = 380) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=20, r=20, t=45, b=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return fig
+
+
 def render_contribution_chart(contrib_df: pd.DataFrame):
     top = contrib_df[contrib_df["LogOdds_Shift"].abs() >= 0.015].head(10).iloc[::-1]
     if top.empty:
         st.info("All inputs sit close to the national MICS 2025 baseline.")
         return
 
-    fig, ax = plt.subplots(figsize=(7.5, max(3.2, 0.42 * len(top))))
-    fig.patch.set_alpha(0.0)
-    ax.set_facecolor("none")
     colors = ["#e74c3c" if v > 0 else "#2ecc71" for v in top["LogOdds_Shift"]]
-    ax.barh(top["Factor"], top["LogOdds_Shift"], color=colors, edgecolor="none")
-    ax.axvline(0.0, color="#9aa0a6", linewidth=1.0, linestyle="--")
-    ax.set_xlabel("Log-Odds Shift vs. National Avg  (← Lower Risk | Higher Risk →)", color="#9aa0a6")
-    ax.set_title("Exact Model Factor Contributions", color="#9aa0a6", fontweight="bold")
-    ax.tick_params(colors="#9aa0a6")
-    for spine in ("bottom", "left"):
-        ax.spines[spine].set_color("#9aa0a6")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    fig.tight_layout()
-    st.pyplot(fig)
-    plt.close(fig)
+    fig = go.Figure(
+        go.Bar(
+            x=top["LogOdds_Shift"],
+            y=top["Factor"],
+            orientation="h",
+            marker_color=colors,
+            hovertemplate="<b>%{y}</b><br>Log-Odds Shift: %{x:+.4f}<extra></extra>",
+        )
+    )
+    fig.add_vline(x=0.0, line_width=1.2, line_dash="dash", line_color="#9aa0a6")
+    fig.update_layout(
+        title="Exact Model Factor Contributions vs. National Average",
+        xaxis_title="← Protective (Lower Risk) | Increases Risk →",
+        yaxis_title="",
+    )
+    st.plotly_chart(style_plotly(fig, height=max(300, 38 * len(top) + 90)), use_container_width=True)
+
+
+def render_model_dashboard(curves: dict, metrics: dict, bundle: dict):
+    st.subheader("1. Production Model Summary (15-Question Survey-Weighted Logistic Regression)")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Weighted ROC-AUC", f"{metrics['roc_auc_weighted']:.4f}")
+    c2.metric("Unweighted ROC-AUC", f"{metrics['roc_auc_unweighted']:.4f} (±{metrics['roc_auc_fold_sd']:.4f})")
+    c3.metric("Weighted PR-AUC", f"{metrics['pr_auc_weighted']:.4f}")
+    c4.metric("Weighted ECE / Brier", f"{metrics['ece_weighted']:.4f} / {metrics['brier_weighted']:.4f}")
+
+    st.divider()
+    st.subheader("2. Interactive 4-Model Benchmark Dashboard (5-Fold PSU-Grouped CV)")
+
+    tier_labels = curves["tier_labels"]
+    tier_keys = list(tier_labels.keys())
+    default_idx = tier_keys.index("T3_Parent_Full") if "T3_Parent_Full" in tier_keys else 0
+
+    ctrl1, ctrl2 = st.columns([2.2, 1.0])
+    with ctrl1:
+        selected_tier = st.selectbox(
+            "Select Feature Tier / Experiment",
+            options=tier_keys,
+            index=default_idx,
+            format_func=lambda k: tier_labels[k],
+        )
+    with ctrl2:
+        mode_choice = st.radio(
+            "Evaluation Mode",
+            options=["weighted", "unweighted"],
+            format_func=lambda m: "Survey-Weighted (National)" if m == "weighted" else "Unweighted (Sample)",
+            horizontal=True,
+        )
+
+    tier_data = curves["tiers"][selected_tier]
+    prev = tier_data[f"prevalence_{mode_choice}"]
+    st.caption(
+        f"**Cohort:** n = {tier_data['n']:,} children | **Target:** `{tier_data['target']}` | "
+        f"**Base Rate ({mode_choice}):** {prev * 100:.2f}%"
+    )
+
+    models_dict = tier_data["models"]
+    model_names = list(models_dict.keys())
+
+    # Side-by-side summary bar charts
+    summary_rows = []
+    for m in model_names:
+        md = models_dict[m][mode_choice]
+        summary_rows.append({
+            "Model": m,
+            "ROC-AUC": md["roc_auc"],
+            "PR-AUC": md["pr_auc"],
+            "Brier Score": md["brier"],
+        })
+    sdf = pd.DataFrame(summary_rows)
+
+    b1, b2 = st.columns(2)
+    with b1:
+        fig_disc = go.Figure()
+        fig_disc.add_trace(go.Bar(
+            name="ROC-AUC", x=sdf["Model"], y=sdf["ROC-AUC"],
+            text=sdf["ROC-AUC"].map(lambda v: f"{v:.4f}"), textposition="outside",
+            marker_color="#3498db",
+        ))
+        fig_disc.add_trace(go.Bar(
+            name="PR-AUC", x=sdf["Model"], y=sdf["PR-AUC"],
+            text=sdf["PR-AUC"].map(lambda v: f"{v:.4f}"), textposition="outside",
+            marker_color="#2ecc71",
+        ))
+        fig_disc.update_layout(
+            title="Discrimination Comparison (Higher is Better)",
+            barmode="group",
+            yaxis=dict(range=[max(0.4, sdf[["ROC-AUC", "PR-AUC"]].min().min() - 0.08), 0.92]),
+        )
+        st.plotly_chart(style_plotly(fig_disc, height=350), use_container_width=True)
+
+    with b2:
+        fig_brier = go.Figure(go.Bar(
+            x=sdf["Model"],
+            y=sdf["Brier Score"],
+            text=sdf["Brier Score"].map(lambda v: f"{v:.4f}"),
+            textposition="outside",
+            marker_color=[MODEL_COLORS.get(m, "#95a5a6") for m in sdf["Model"]],
+        ))
+        fig_brier.update_layout(
+            title="Calibration Error — Brier Score (Lower is Better)",
+            yaxis=dict(range=[0.15, sdf["Brier Score"].max() + 0.025]),
+        )
+        st.plotly_chart(style_plotly(fig_brier, height=350), use_container_width=True)
+
+    # Interactive overlaid ROC, PR, and Calibration curves
+    ctab_roc, ctab_pr, ctab_cal = st.tabs([
+        "ROC Curves (All 4 Models)",
+        "Precision-Recall Curves",
+        "Calibration (Reliability) Curves",
+    ])
+
+    with ctab_roc:
+        fig_roc = go.Figure()
+        fig_roc.add_trace(go.Scatter(
+            x=[0, 1], y=[0, 1], mode="lines", name="Random (0.500)",
+            line=dict(dash="dash", color="#7f8c8d"),
+        ))
+        for m in model_names:
+            md = models_dict[m][mode_choice]
+            fig_roc.add_trace(go.Scatter(
+                x=md["roc"]["fpr"], y=md["roc"]["tpr"], mode="lines",
+                name=f"{m} (AUC={md['roc_auc']:.4f})",
+                line=dict(color=MODEL_COLORS.get(m), width=2.5),
+            ))
+        fig_roc.update_layout(
+            title="Out-of-Fold ROC Curves",
+            xaxis_title="False Positive Rate (1 − Specificity)",
+            yaxis_title="True Positive Rate (Sensitivity / Recall)",
+        )
+        st.plotly_chart(style_plotly(fig_roc, height=420), use_container_width=True)
+
+    with ctab_pr:
+        fig_pr = go.Figure()
+        fig_pr.add_hline(
+            y=prev, line_dash="dash", line_color="#7f8c8d",
+            annotation_text=f"Base Rate ({prev:.3f})", annotation_position="bottom right",
+        )
+        for m in model_names:
+            md = models_dict[m][mode_choice]
+            fig_pr.add_trace(go.Scatter(
+                x=md["pr"]["recall"], y=md["pr"]["precision"], mode="lines",
+                name=f"{m} (PR-AUC={md['pr_auc']:.4f})",
+                line=dict(color=MODEL_COLORS.get(m), width=2.5),
+            ))
+        fig_pr.update_layout(
+            title="Out-of-Fold Precision-Recall Curves",
+            xaxis_title="Recall (Sensitivity)",
+            yaxis_title="Precision (Positive Predictive Value)",
+        )
+        st.plotly_chart(style_plotly(fig_pr, height=420), use_container_width=True)
+
+    with ctab_cal:
+        fig_cal = go.Figure()
+        fig_cal.add_trace(go.Scatter(
+            x=[0, 1], y=[0, 1], mode="lines", name="Perfect Calibration",
+            line=dict(dash="dash", color="#7f8c8d"),
+        ))
+        for m in model_names:
+            md = models_dict[m][mode_choice]
+            cal = md["calibration"]
+            fig_cal.add_trace(go.Scatter(
+                x=cal["mean_pred"], y=cal["frac_pos"], mode="lines+markers",
+                name=f"{m} (Brier={md['brier']:.4f})",
+                line=dict(color=MODEL_COLORS.get(m), width=2.5),
+                marker=dict(size=7),
+            ))
+        fig_cal.update_layout(
+            title="Calibration Reliability Diagram (10 Bins)",
+            xaxis_title="Mean Predicted Probability",
+            yaxis_title="Observed Elevated Lead Rate",
+        )
+        st.plotly_chart(style_plotly(fig_cal, height=420), use_container_width=True)
+
+    # Interactive Threshold Simulator & Confusion Matrix
+    st.divider()
+    st.subheader("3. Screening Threshold Simulator & Confusion Matrix")
+    th1, th2 = st.columns([1.2, 1.8])
+    with th1:
+        thr_model = st.selectbox("Model to Inspect", options=model_names, index=0)
+    with th2:
+        thr_val = st.slider(
+            "Screening Decision Threshold (Probability Cutoff)",
+            min_value=0.10, max_value=0.90, value=0.40, step=0.05,
+        )
+
+    thr_list = models_dict[thr_model][mode_choice]["thresholds"]
+    row = min(thr_list, key=lambda r: abs(r["threshold"] - thr_val))
+
+    cm_col, kpi_col = st.columns([1.15, 1.0], gap="large")
+    with cm_col:
+        z_mat = [[row["tn"], row["fp"]], [row["fn"], row["tp"]]]
+        text_mat = [
+            [f"TN<br>{row['tn']:,.0f}", f"FP<br>{row['fp']:,.0f}"],
+            [f"FN<br>{row['fn']:,.0f}", f"TP<br>{row['tp']:,.0f}"],
+        ]
+        fig_cm = go.Figure(go.Heatmap(
+            z=z_mat,
+            x=["Predicted Low", "Predicted Elevated"],
+            y=["Actual Below Cutoff", "Actual Elevated"],
+            text=text_mat,
+            texttemplate="%{text}",
+            textfont=dict(size=14),
+            colorscale="Blues",
+            showscale=False,
+        ))
+        fig_cm.update_layout(
+            title=f"{thr_model} Confusion Matrix @ Threshold = {row['threshold']:.2f} ({mode_choice})",
+            yaxis=dict(autorange="reversed"),
+        )
+        st.plotly_chart(style_plotly(fig_cm, height=320), use_container_width=True)
+
+    with kpi_col:
+        k1, k2 = st.columns(2)
+        k1.metric("Recall (Sensitivity)", f"{row['recall'] * 100:.1f}%")
+        k2.metric("Precision (PPV)", f"{row['precision'] * 100:.1f}%")
+        k3, k4 = st.columns(2)
+        k3.metric("Specificity", f"{row['specificity'] * 100:.1f}%")
+        k4.metric("Children Flagged", f"{row['flagged_pct']:.1f}%")
+        st.caption(
+            f"**F1 Score:** {row['f1']:.4f} — Lowering the threshold catches more elevated cases (higher recall) "
+            "at the cost of referring more children for confirmatory blood testing."
+        )
+
+    st.divider()
+    with st.expander("View Out-of-Fold 4-Tier Calibration, Full Benchmark Table & Odds Ratios"):
+        st.markdown("**Out-of-Fold 4-Tier Risk Stratification (15-Question Production Model)**")
+        tier_df = pd.DataFrame(bundle["risk_tiers"]["oof_validation"])
+        tier_df.columns = [
+            "Risk Tier", "Validated Children (n)", "Weighted Pop Share (%)",
+            "Observed Unweighted Rate (%)", "Observed Weighted Rate (%)",
+        ]
+        st.dataframe(tier_df, use_container_width=True, hide_index=True)
+
+        if BENCHMARK_CSV.exists():
+            st.markdown("**Full 6-Tier × 4-Model Benchmark Table**")
+            st.dataframe(pd.read_csv(BENCHMARK_CSV), use_container_width=True, hide_index=True)
+
+        if SUMMARY_JSON.exists():
+            st.markdown("**Verified Non-Geographic Odds Ratios (Survey-Weighted Logistic Regression)**")
+            summary_data = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
+            st.dataframe(pd.DataFrame(summary_data["non_geographic_odds_ratios"]), use_container_width=True, hide_index=True)
 
 
 def main():
     bundle = get_bundle()
+    curves = get_curves()
     metrics = bundle["metrics"]
 
     st.title("LeadSight — Childhood Lead Exposure Risk Assessment (Bangladesh)")
@@ -66,7 +320,7 @@ def main():
 
     tab_assess, tab_evidence, tab_method = st.tabs([
         "1. Parent Risk Assessment (15 Questions)",
-        "2. Model Evidence & Research Findings",
+        "2. Interactive 4-Model Dashboard",
         "3. Methodology & Scope Limits",
     ])
 
@@ -87,9 +341,7 @@ def main():
             with c1:
                 child_age_months = st.slider(
                     "1. Child's age (months)",
-                    min_value=12,
-                    max_value=59,
-                    value=30,
+                    min_value=12, max_value=59, value=30,
                     help="LeadSight is validated strictly for children aged 12–59 months (1–4 years).",
                 )
             with c2:
@@ -179,14 +431,12 @@ def main():
             with b1:
                 pica_choice = st.selectbox(
                     "12. Child puts soil, dirt, clay, or paint chips in mouth",
-                    list(freq_map.keys()),
-                    index=0,
+                    list(freq_map.keys()), index=0,
                 )
             with b2:
                 surma_choice = st.selectbox(
                     "13. Anyone in regular contact with child uses surma (kohl)",
-                    list(freq_map.keys()),
-                    index=0,
+                    list(freq_map.keys()), index=0,
                 )
 
             nearby_options = [
@@ -197,20 +447,17 @@ def main():
             ]
             nearby_selected = st.multiselect(
                 "14. Are any of these activities located near your home?",
-                options=nearby_options,
-                default=[],
+                options=nearby_options, default=[],
                 help="Select all that apply, or leave blank if none.",
             )
 
             contact_choice = st.radio(
                 "15. Does anyone in regular contact with the child work in battery making/recycling, e-waste, auto repair, or jewelry?",
-                options=["No", "Yes", "Not sure"],
-                horizontal=True,
+                options=["No", "Yes", "Not sure"], horizontal=True,
             )
 
-            run_clicked = st.button("Estimate Childhood Lead Risk", type="primary", use_container_width=True)
+            st.button("Estimate Childhood Lead Risk", type="primary", use_container_width=True)
 
-        # Build input dict continuously so right pane always reflects current inputs cleanly
         inputs = {
             "child_age_months": float(child_age_months),
             "mother_education_ord": edu_map[edu_choice],
@@ -235,15 +482,7 @@ def main():
 
         with col_right:
             st.subheader("Risk Assessment Result")
-            if run_clicked or "last_result" not in st.session_state:
-                st.session_state["last_result"] = predict_and_explain(inputs, bundle)
-                st.session_state["last_inputs"] = inputs
-            else:
-                # Auto-refresh so changing any dropdown keeps the estimate synced
-                st.session_state["last_result"] = predict_and_explain(inputs, bundle)
-                st.session_state["last_inputs"] = inputs
-
-            res = st.session_state["last_result"]
+            res = predict_and_explain(inputs, bundle)
             tier = res["tier"]
 
             m1, m2 = st.columns(2)
@@ -291,45 +530,13 @@ def main():
                 st.markdown(f"**[{rec['priority']}] {rec['title']}**  \n{rec['detail']}")
 
     # =========================================================================
-    # TAB 2: MODEL EVIDENCE & RESEARCH FINDINGS
+    # TAB 2: INTERACTIVE 4-MODEL DASHBOARD
     # =========================================================================
     with tab_evidence:
-        st.subheader("1. Production Model Validation Summary (5-Fold PSU-Grouped CV)")
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Weighted ROC-AUC", f"{metrics['roc_auc_weighted']:.4f}")
-        c2.metric("Unweighted ROC-AUC", f"{metrics['roc_auc_unweighted']:.4f} (±{metrics['roc_auc_fold_sd']:.4f})")
-        c3.metric("Weighted PR-AUC", f"{metrics['pr_auc_weighted']:.4f}")
-        c4.metric("Weighted ECE / Brier", f"{metrics['ece_weighted']:.4f} / {metrics['brier_weighted']:.4f}")
-
-        st.subheader("2. Out-of-Fold 4-Tier Risk Stratification")
-        tier_df = pd.DataFrame(bundle["risk_tiers"]["oof_validation"])
-        tier_df.columns = [
-            "Risk Tier",
-            "Validated Children (n)",
-            "Weighted Pop Share (%)",
-            "Observed Unweighted Rate (%)",
-            "Observed Weighted Rate (%)",
-        ]
-        st.dataframe(tier_df, use_container_width=True, hide_index=True)
-
-        if BENCHMARK_CSV.exists():
-            st.subheader("3. Multi-Model & Feature-Tier Benchmark (Geo vs. Parent vs. Parent + Soil)")
-            bench = pd.read_csv(BENCHMARK_CSV)
-            st.dataframe(bench, use_container_width=True, hide_index=True)
-            st.markdown(
-                "- **Research Question 1 (Parent Accessibility):** Regularized Logistic Regression outperformed Random Forest, "
-                "HistGradientBoosting, and MLP Neural Net across all 6 tiers, adding **+0.0123 weighted ROC-AUC** and "
-                "**+0.0997 within-district AUC** over geography alone.\n"
-                "- **Research Question 2 (Lab Soil Value):** Adding 4 measured soil heavy metals (`S_Lead`, `S_As`, `S_Hg`, `S_Cd`) "
-                "produced only **+0.0017 weighted ROC-AUC** lift on the best model (`0.7550 → 0.7567`), proving parent-accessible "
-                "screening captures nearly all predictive value available without laboratory soil assays."
-            )
-
-        if SUMMARY_JSON.exists():
-            st.subheader("4. Verified Non-Geographic Odds Ratios (Survey-Weighted Logistic Regression)")
-            summary_data = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
-            or_df = pd.DataFrame(summary_data["non_geographic_odds_ratios"])
-            st.dataframe(or_df, use_container_width=True, hide_index=True)
+        if curves is None:
+            st.error("Missing `docs/model_curves.json`. Run `python src/export_dashboard_curves.py` first.")
+        else:
+            render_model_dashboard(curves, metrics, bundle)
 
     # =========================================================================
     # TAB 3: METHODOLOGY & SCOPE LIMITS
