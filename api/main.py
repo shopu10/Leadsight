@@ -1,18 +1,41 @@
-"""LeadSight FastAPI backend serving multi-model calibrated lead-risk inference and benchmarks."""
+"""LeadSight FastAPI backend serving multi-model inference, benchmarks, and Gemini assistant."""
 
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.schemas import HealthResponse, ModelsResponse, PredictionRequest, PredictionResponse
+from api.schemas import (
+    ChatRequest,
+    ChatResponse,
+    HealthResponse,
+    ModelsResponse,
+    PredictionRequest,
+    PredictionResponse,
+)
 from src.inference import list_models, load_bundle, predict_and_explain
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 CURVES_PATH = REPO_DIR / "docs" / "model_curves.json"
 SUMMARY_PATH = REPO_DIR / "docs" / "production_model_summary.json"
+ENV_PATH = REPO_DIR / ".env"
+
+
+def _load_dotenv(env_path: Path) -> None:
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv(ENV_PATH)
 
 
 @asynccontextmanager
@@ -33,7 +56,7 @@ app = FastAPI(
         "Non-diagnostic childhood lead exposure screening API trained on Bangladesh MICS 2025 "
         "(n = 10,622 children aged 12–59 months; threshold >= 5 ug/dL)."
     ),
-    version="1.1.0",
+    version="1.2.0",
     lifespan=lifespan,
 )
 
@@ -49,6 +72,94 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def _validate_geo(payload: PredictionRequest, bundle: dict) -> None:
+    div_map = bundle["division_to_districts"]
+    if payload.division_code not in div_map:
+        raise HTTPException(status_code=422, detail=f"Unknown division_code: '{payload.division_code}'")
+    valid_districts = {d["code"] for d in div_map[payload.division_code]}
+    if payload.district_code not in valid_districts:
+        raise HTTPException(
+            status_code=422,
+            detail=f"district_code '{payload.district_code}' does not belong to division '{payload.division_code}'.",
+        )
+
+
+def _build_chat_context(payload: PredictionRequest | None, bundle: dict) -> tuple[str, bool, dict | None]:
+    if payload is None:
+        return (
+            "No child assessment has been submitted yet. Answer general questions about LeadSight "
+            "(Bangladesh MICS 2025, n=10,622 children aged 12-59 months, 15 parent-accessible questions, "
+            "4 models with Logistic Regression recommended at 0.7579 weighted ROC-AUC and 0.0181 ECE).",
+            False,
+            None,
+        )
+
+    _validate_geo(payload, bundle)
+    res = predict_and_explain(payload.model_dump(), bundle, model_id=payload.model_id)
+    div_name = bundle["division_labels"].get(payload.division_code, payload.division_code)
+    dist_name = bundle["district_labels"].get(payload.district_code, payload.district_code)
+    urgent = res["tier"] in ("Very High", "High")
+
+    top_drivers = res["contributions"].head(6).to_dict(orient="records")
+    ctx_obj = {
+        "project": "LeadSight Bangladesh (MICS 2025, n=10,622 children 12-59 months, threshold >= 5 ug/dL)",
+        "selected_model": res["model_name"],
+        "model_auc": res["model_roc_auc_weighted"],
+        "location": f"{dist_name}, {div_name} ({payload.area_type})",
+        "child_age_months": payload.child_age_months,
+        "estimated_risk_pct": res["probability_pct"],
+        "national_weighted_avg_pct": res["national_weighted_avg_pct"],
+        "risk_tier": res["tier"],
+        "urgent_checkup_required": urgent,
+        "top_factor_contributions": top_drivers,
+        "simulated_modifiable_what_ifs": res["modifiable_scenarios"],
+        "actionable_recommendations": res["recommendations"],
+    }
+    return json.dumps(ctx_obj, indent=2), urgent, res
+
+
+def _grounded_fallback_reply(user_msg: str, res: dict | None, urgent: bool) -> str:
+    if res is None:
+        return (
+            "LeadSight estimates childhood lead exposure risk (>= 5 ug/dL) for children aged 12–59 months "
+            "using 15 parent-reported questions from Bangladesh MICS 2025 (n = 10,622). Run an assessment "
+            "first so I can simulate which household changes lower this specific child's risk."
+        )
+
+    lines = [
+        f"Based on your {res['model_name']} assessment, the child's estimated risk is "
+        f"{res['probability_pct']:.1f}% ({res['tier']} Risk; national average {res['national_weighted_avg_pct']:.1f}%)."
+    ]
+    if urgent:
+        lines.append(
+            "Medical Checkup Priority: Because this child is in the "
+            f"{res['tier']} Risk tier, schedule a checkup with a pediatrician and ask for a "
+            "laboratory venous blood lead level (BLL) test. LeadSight is a screening estimate, not a diagnosis."
+        )
+
+    helpful = [s for s in res["modifiable_scenarios"] if not s["is_combined"] and s["delta_pp"] < 0]
+    combined = next((s for s in res["modifiable_scenarios"] if s["is_combined"]), None)
+    if helpful:
+        top = helpful[:3]
+        bullets = "; ".join(
+            f"{s['action']} ({s['delta_pp']:+.1f} pp -> {s['new_probability_pct']:.1f}%)"
+            for s in top
+        )
+        lines.append(f"Highest-impact modifiable changes simulated by your model: {bullets}.")
+        if combined and combined["delta_pp"] < 0:
+            lines.append(
+                f"Combining all modifiable home/behavior changes shifts estimated risk to "
+                f"{combined['new_probability_pct']:.1f}% ({combined['delta_pp']:+.1f} pp, {combined['new_tier']} Risk)."
+            )
+    else:
+        lines.append(
+            "Most risk here is driven by location/non-modifiable factors. Focus on wet-mopping dust, "
+            "handwashing before meals, iron/calcium/vitamin-C-rich foods, and avoiding unregulated spices or cookware."
+        )
+    lines.append("(Note: Add GEMINI_API_KEY in .env to enable live Google Gemini conversational responses.)")
+    return "\n\n".join(lines)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
@@ -103,17 +214,7 @@ def get_benchmarks():
 @app.post("/api/v1/predict", response_model=PredictionResponse, tags=["Inference"])
 def predict_risk(payload: PredictionRequest):
     bundle = app.state.bundle
-    div_map = bundle["division_to_districts"]
-
-    if payload.division_code not in div_map:
-        raise HTTPException(status_code=422, detail=f"Unknown division_code: '{payload.division_code}'")
-
-    valid_districts = {d["code"] for d in div_map[payload.division_code]}
-    if payload.district_code not in valid_districts:
-        raise HTTPException(
-            status_code=422,
-            detail=f"district_code '{payload.district_code}' does not belong to division '{payload.division_code}'.",
-        )
+    _validate_geo(payload, bundle)
 
     res = predict_and_explain(payload.model_dump(), bundle, model_id=payload.model_id)
     return PredictionResponse(
@@ -130,5 +231,71 @@ def predict_risk(payload: PredictionRequest):
         oof_n_children=res["oof_n_children"],
         decomposition_error=res["decomposition_error"],
         contributions=res["contributions"].to_dict(orient="records"),
+        modifiable_scenarios=res["modifiable_scenarios"],
         recommendations=res["recommendations"],
     )
+
+
+@app.post("/api/v1/chat", response_model=ChatResponse, tags=["Assistant"])
+def chat_with_leadsight(req: ChatRequest):
+    bundle = app.state.bundle
+    context_str, urgent, res = _build_chat_context(req.assessment, bundle)
+
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    model_name = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    if not api_key:
+        return ChatResponse(
+            reply=_grounded_fallback_reply(req.message, res, urgent),
+            source="grounded_fallback",
+            model_used="local_rule_engine",
+            requires_urgent_checkup=urgent,
+        )
+
+    system_instruction = (
+        "You are LeadSight Assistant, a concise, evidence-grounded public-health guide for the "
+        "LeadSight Bangladesh childhood lead screening system (MICS 2025, n=10,622 children aged 12-59 months).\n"
+        "STRICT RULES:\n"
+        "1. Answer ONLY using the provided LeadSight assessment JSON and general evidence-based lead-safety facts. "
+        "NEVER invent percentages or risk reductions—quote ONLY the numbers in 'simulated_modifiable_what_ifs' and 'estimated_risk_pct'.\n"
+        "2. If 'risk_tier' is 'Very High' or 'High', ALWAYS explicitly advise a pediatrician checkup and a laboratory "
+        "venous blood lead level (BLL) test, and clearly state LeadSight is a statistical screening estimate, not a medical diagnosis.\n"
+        "3. When asked what changes lower risk, prioritize the largest negative 'delta_pp' items from 'simulated_modifiable_what_ifs' "
+        "and explain practical home steps clearly in 3-5 short bullets or concise paragraphs.\n"
+        "4. Stay warm, clear, parent-friendly, and under 180 words.\n\n"
+        f"CURRENT LEADSIGHT CONTEXT:\n{context_str}"
+    )
+
+    history_lines = [f"{t.role.upper()}: {t.content}" for t in req.history[-6:]]
+    history_lines.append(f"USER: {req.message}")
+    prompt_text = "\n".join(history_lines)
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt_text,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                max_output_tokens=450,
+            ),
+        )
+        reply_text = (response.text or "").strip()
+        if not reply_text:
+            raise RuntimeError("Empty response from Gemini API.")
+        return ChatResponse(
+            reply=reply_text,
+            source="gemini_api",
+            model_used=model_name,
+            requires_urgent_checkup=urgent,
+        )
+    except Exception:
+        return ChatResponse(
+            reply=_grounded_fallback_reply(req.message, res, urgent),
+            source="grounded_fallback",
+            model_used=f"{model_name}_fallback",
+            requires_urgent_checkup=urgent,
+        )

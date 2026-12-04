@@ -1,4 +1,4 @@
-"""Production multi-model inference, exact log-odds attribution (LR), and tailored guidance."""
+"""Production multi-model inference, local factor attribution, what-if simulator, and guidance."""
 
 from pathlib import Path
 import joblib
@@ -60,6 +60,11 @@ def _group_label(transformed_name: str) -> str:
     return transformed_name
 
 
+def _safe_logit(p_arr: np.ndarray) -> np.ndarray:
+    p_clip = np.clip(p_arr, 1e-6, 1.0 - 1e-6)
+    return np.log(p_clip / (1.0 - p_clip))
+
+
 def classify_tier(prob: float, risk_tiers: dict) -> dict:
     cutoffs = risk_tiers["cutoffs"]
     labels = risk_tiers["labels"]
@@ -77,6 +82,81 @@ def classify_tier(prob: float, risk_tiers: dict) -> dict:
         "oof_observed_weighted_pct": oof_match.get("observed_weighted_pct"),
         "oof_n_children": oof_match.get("n_children"),
     }
+
+
+def simulate_modifiable_scenarios(
+    inputs: dict, pipe, feature_cols: list[str], current_prob: float, risk_tiers: dict
+) -> list[dict]:
+    """Run real model counterfactuals for modifiable household and behavioral factors."""
+    candidates = []
+
+    if inputs.get("interior_paint") == "Peeling_Paint":
+        candidates.append((
+            "Repair or safely seal peeling interior paint",
+            {"interior_paint": "Good_Paint"},
+        ))
+    if float(inputs.get("pica_freq_ord", 1)) > 1.0:
+        candidates.append((
+            "Stop child eating soil, clay, or paint chips (pica)",
+            {"pica_freq_ord": 1.0},
+        ))
+    if float(inputs.get("contact_surma_ord", 1)) > 1.0:
+        candidates.append((
+            "Stop household surma (kohl) use",
+            {"contact_surma_ord": 1.0},
+        ))
+    if int(inputs.get("contact_high_risk_job", 0)) == 1:
+        candidates.append((
+            "Eliminate take-home dust from high-risk occupation",
+            {"contact_high_risk_job": 0},
+        ))
+    if inputs.get("water_source_group") in ("Piped_Dwelling_Yard", "Piped_Shared_Public"):
+        candidates.append((
+            "Switch from older piped tap water (or flush/filter safely)",
+            {"water_source_group": "Tubewell_Deep"},
+        ))
+    if inputs.get("floor_group") == "Natural_Earth_Dung":
+        candidates.append((
+            "Seal bare earth/mud floor to reduce indoor dust",
+            {"floor_group": "Finished_Cement"},
+        ))
+
+    if not candidates:
+        return []
+
+    rows = []
+    labels = []
+    combined_changes = {}
+
+    for label, patch in candidates:
+        mod = {c: inputs[c] for c in feature_cols}
+        mod.update(patch)
+        rows.append(mod)
+        labels.append(label)
+        combined_changes.update(patch)
+
+    if len(candidates) >= 2:
+        mod_all = {c: inputs[c] for c in feature_cols}
+        mod_all.update(combined_changes)
+        rows.append(mod_all)
+        labels.append("Apply all modifiable home & behavior changes together")
+
+    probs = pipe.predict_proba(pd.DataFrame(rows))[:, 1]
+    out = []
+    for label, new_p in zip(labels, probs):
+        new_p = float(new_p)
+        delta_pp = round((new_p - current_prob) * 100.0, 1)
+        out.append({
+            "action": label,
+            "new_probability_pct": round(new_p * 100.0, 1),
+            "delta_pp": delta_pp,
+            "new_tier": classify_tier(new_p, risk_tiers)["tier"],
+            "is_combined": label.startswith("Apply all"),
+        })
+
+    singles = sorted([r for r in out if not r["is_combined"]], key=lambda x: x["delta_pp"])
+    combined = [r for r in out if r["is_combined"]]
+    return singles + combined
 
 
 def build_recommendations(inputs: dict, tier: str) -> list[dict]:
@@ -178,7 +258,7 @@ def build_recommendations(inputs: dict, tier: str) -> list[dict]:
 
 
 def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_regression") -> dict:
-    """Return probability, risk tier, exact log-odds drivers (LR only), and action plan."""
+    """Return probability, risk tier, factor contributions (all 4 models), what-ifs, and action plan."""
     age = float(inputs["child_age_months"])
     if not (12.0 <= age <= 59.0):
         raise ValueError("LeadSight is validated strictly for children aged 12 to 59 months.")
@@ -189,6 +269,8 @@ def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_re
 
     model_entry = models[model_id]
     pipe = model_entry["pipeline"]
+    prep = pipe.named_steps["prep"]
+    clf = pipe.named_steps["clf"]
     m_metrics = model_entry["metrics"]
     m_tiers = model_entry["risk_tiers"]
 
@@ -196,12 +278,10 @@ def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_re
     row_df = pd.DataFrame([{c: inputs[c] for c in feature_cols}])
 
     prob = float(pipe.predict_proba(row_df)[0, 1])
+    z = prep.transform(row_df)[0]
+    baseline = np.asarray(bundle["baseline_transformed_mean"], dtype=float)
 
     if model_entry["interpretable"]:
-        prep = pipe.named_steps["prep"]
-        clf = pipe.named_steps["clf"]
-        z = prep.transform(row_df)[0]
-        baseline = np.asarray(bundle["baseline_transformed_mean"], dtype=float)
         coefs = clf.coef_[0]
         intercept = float(clf.intercept_[0])
 
@@ -214,28 +294,44 @@ def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_re
             grp = _group_label(fname)
             grouped[grp] = grouped.get(grp, 0.0) + float(cval)
 
-        contrib_df = (
-            pd.DataFrame([
-                {
-                    "Factor": k,
-                    "LogOdds_Shift": round(v, 4),
-                    "Odds_Multiplier": round(float(np.exp(v)), 3),
-                    "Direction": "Increases Risk" if v > 0.02 else ("Protective" if v < -0.02 else "Minimal Effect"),
-                }
-                for k, v in grouped.items()
-            ])
-            .sort_values("LogOdds_Shift", key=abs, ascending=False)
-            .reset_index(drop=True)
-        )
         decomp_error = abs((baseline_logit + sum(grouped.values())) - model_logit)
         explanation_type = "exact_log_odds"
     else:
-        contrib_df = pd.DataFrame(columns=["Factor", "LogOdds_Shift", "Odds_Multiplier", "Direction"])
+        grouped_idx = {}
+        for idx, fname in enumerate(bundle["transformed_feature_names"]):
+            grp = _group_label(fname)
+            grouped_idx.setdefault(grp, []).append(idx)
+
+        grp_names = list(grouped_idx.keys())
+        Z_pert = np.tile(z, (len(grp_names), 1))
+        for row_i, grp in enumerate(grp_names):
+            cols = grouped_idx[grp]
+            Z_pert[row_i, cols] = baseline[cols]
+
+        p_pert = clf.predict_proba(Z_pert)[:, 1]
+        cur_logit = float(_safe_logit(np.array([prob]))[0])
+        pert_logits = _safe_logit(p_pert)
+        grouped = {grp: float(cur_logit - pert_logits[i]) for i, grp in enumerate(grp_names)}
         decomp_error = None
-        explanation_type = "black_box"
+        explanation_type = "marginal_perturbation"
+
+    contrib_df = (
+        pd.DataFrame([
+            {
+                "Factor": k,
+                "LogOdds_Shift": round(v, 4),
+                "Odds_Multiplier": round(float(np.exp(np.clip(v, -6.0, 6.0))), 3),
+                "Direction": "Increases Risk" if v > 0.02 else ("Protective" if v < -0.02 else "Minimal Effect"),
+            }
+            for k, v in grouped.items()
+        ])
+        .sort_values("LogOdds_Shift", key=abs, ascending=False)
+        .reset_index(drop=True)
+    )
 
     tier_info = classify_tier(prob, m_tiers)
     recommendations = build_recommendations(inputs, tier_info["tier"])
+    scenarios = simulate_modifiable_scenarios(inputs, pipe, feature_cols, prob, m_tiers)
 
     return {
         "model_id": model_id,
@@ -251,5 +347,6 @@ def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_re
         "oof_n_children": tier_info["oof_n_children"],
         "decomposition_error": decomp_error,
         "contributions": contrib_df,
+        "modifiable_scenarios": scenarios,
         "recommendations": recommendations,
     }

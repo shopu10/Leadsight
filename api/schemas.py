@@ -59,6 +59,14 @@ class FactorContribution(BaseModel):
     Direction: Literal["Increases Risk", "Protective", "Minimal Effect"]
 
 
+class ModifiableScenario(BaseModel):
+    action: str
+    new_probability_pct: float
+    delta_pp: float
+    new_tier: Literal["Low", "Moderate", "High", "Very High"]
+    is_combined: bool = False
+
+
 class RecommendationItem(BaseModel):
     priority: str
     title: str
@@ -68,7 +76,7 @@ class RecommendationItem(BaseModel):
 class PredictionResponse(BaseModel):
     model_id: ModelId
     model_name: str
-    explanation_type: Literal["exact_log_odds", "black_box"]
+    explanation_type: Literal["exact_log_odds", "marginal_perturbation"]
     model_roc_auc_weighted: float
     model_ece_weighted: float
     probability: float
@@ -79,6 +87,7 @@ class PredictionResponse(BaseModel):
     oof_n_children: int | None = None
     decomposition_error: float | None = None
     contributions: list[FactorContribution]
+    modifiable_scenarios: list[ModifiableScenario] = []
     recommendations: list[RecommendationItem]
 
 
@@ -96,6 +105,24 @@ class ModelOption(BaseModel):
 class ModelsResponse(BaseModel):
     default_model_id: ModelId
     models: list[ModelOption]
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=1000)
+    assessment: PredictionRequest | None = None
+    history: list[ChatTurn] = Field(default_factory=list, max_length=10)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    source: Literal["gemini_api", "grounded_fallback"]
+    model_used: str
+    requires_urgent_checkup: bool
 
 
 class HealthResponse(BaseModel):

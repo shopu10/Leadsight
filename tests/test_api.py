@@ -74,7 +74,7 @@ def test_models_endpoint(client):
     assert len(rec) == 1 and rec[0]["id"] == "logistic_regression"
 
 
-def test_predict_risk_ordering_and_exact_math(client):
+def test_predict_risk_ordering_exact_math_and_whatifs(client):
     low = client.post("/api/v1/predict", json=_sample_payload(client, high_risk=False))
     high = client.post("/api/v1/predict", json=_sample_payload(client, high_risk=True))
     assert low.status_code == 200
@@ -88,11 +88,12 @@ def test_predict_risk_ordering_and_exact_math(client):
     assert high_b["probability"] > low_b["probability"]
     assert low_b["tier"] == "Low"
     assert high_b["tier"] == "Very High"
+    assert len(high_b["modifiable_scenarios"]) >= 3
     assert len(high_b["recommendations"]) > len(low_b["recommendations"])
 
 
 @pytest.mark.parametrize("model_id", ["logistic_regression", "hist_gradient_boosting", "random_forest", "mlp_neural_net"])
-def test_predict_all_four_models(client, model_id):
+def test_predict_all_four_models_with_contributions(client, model_id):
     payload = _sample_payload(client, high_risk=True)
     payload["model_id"] = model_id
     r = client.post("/api/v1/predict", json=payload)
@@ -100,12 +101,27 @@ def test_predict_all_four_models(client, model_id):
     body = r.json()
     assert body["model_id"] == model_id
     assert 0.0 <= body["probability"] <= 1.0
+    assert len(body["contributions"]) >= 10
     if model_id == "logistic_regression":
         assert body["explanation_type"] == "exact_log_odds"
-        assert len(body["contributions"]) > 0
     else:
-        assert body["explanation_type"] == "black_box"
-        assert body["contributions"] == []
+        assert body["explanation_type"] == "marginal_perturbation"
+
+
+def test_chat_endpoint_flags_very_high_checkup(client):
+    payload = _sample_payload(client, high_risk=True)
+    r = client.post(
+        "/api/v1/chat",
+        json={
+            "message": "Changing which thing can lower this child's health risk?",
+            "assessment": payload,
+            "history": [],
+        },
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["requires_urgent_checkup"] is True
+    assert "blood" in body["reply"].lower() or "pediatrician" in body["reply"].lower()
 
 
 @pytest.mark.parametrize("bad_age", [6, 11.9, 60, 72])
