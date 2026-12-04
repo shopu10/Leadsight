@@ -265,9 +265,7 @@ export default function ParentScreener() {
     : [];
   const distList = geo && form.division_code ? geo.division_to_districts[form.division_code] || [] : [];
 
-  const visibleFactors = result
-    ? result.contributions.filter((c) => Math.abs(c.LogOdds_Shift) >= 0.01).slice(0, 8)
-    : [];
+  const visibleFactors = result ? result.contributions : [];
   const maxAbsShift = Math.max(0.25, ...visibleFactors.map((f) => Math.abs(f.LogOdds_Shift)));
   const tierStyle = result ? TIER_STYLES[result.tier] : null;
   const activeModelMeta = models.find((m) => m.id === form.model_id);
@@ -695,7 +693,7 @@ export default function ParentScreener() {
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900">Risk Factor Attribution</h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Directional impact vs. MICS 2025 national average (0.00 baseline)
+                    All 15 parent features vs. MICS 2025 national average (0.00 baseline)
                   </p>
                 </div>
                 <span
@@ -719,26 +717,29 @@ export default function ParentScreener() {
 
               <div className="space-y-3">
                 {visibleFactors.map((f) => {
-                  const pct = Math.min(100, (Math.abs(f.LogOdds_Shift) / maxAbsShift) * 100);
+                  const isNeutral = Math.abs(f.LogOdds_Shift) < 0.0005;
+                  const pct = isNeutral ? 0 : Math.min(100, (Math.abs(f.LogOdds_Shift) / maxAbsShift) * 100);
                   const isRisk = f.LogOdds_Shift > 0;
                   return (
-                    <div key={f.Factor} className="space-y-1.5">
+                    <div key={f.Factor} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="text-slate-800 font-medium truncate">{f.Factor}</span>
                         <div className="flex items-center gap-1.5 shrink-0 font-mono tabular-nums">
                           <span
                             className={`text-[11px] font-semibold ${
-                              isRisk ? "text-rose-700" : "text-teal-700"
+                              isNeutral ? "text-slate-400" : isRisk ? "text-rose-700" : "text-teal-700"
                             }`}
                           >
-                            {isRisk ? "+" : ""}
+                            {!isNeutral && isRisk ? "+" : ""}
                             {f.LogOdds_Shift.toFixed(3)}
                           </span>
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-                              isRisk
-                                ? "bg-rose-50 text-rose-700 border border-rose-200/80"
-                                : "bg-teal-50 text-teal-700 border border-teal-200/80"
+                              isNeutral
+                                ? "bg-slate-100 text-slate-500 border border-slate-200/80"
+                                : isRisk
+                                  ? "bg-rose-50 text-rose-700 border border-rose-200/80"
+                                  : "bg-teal-50 text-teal-700 border border-teal-200/80"
                             }`}
                           >
                             {f.Odds_Multiplier.toFixed(2)}×
@@ -747,10 +748,10 @@ export default function ParentScreener() {
                       </div>
 
                       {/* Centered Diverging Bar Track */}
-                      <div className="relative grid grid-cols-2 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div className="relative grid grid-cols-2 h-2 rounded-full bg-slate-100 overflow-hidden">
                         {/* Left (Protective) Half */}
                         <div className="flex justify-end border-r border-slate-400/70 pr-px">
-                          {!isRisk && (
+                          {!isNeutral && !isRisk && (
                             <div
                               className="h-full rounded-l-full bg-gradient-to-l from-teal-600 to-teal-500 transition-all duration-300"
                               style={{ width: `${pct}%` }}
@@ -759,7 +760,7 @@ export default function ParentScreener() {
                         </div>
                         {/* Right (Risk-Increasing) Half */}
                         <div className="flex justify-start pl-px">
-                          {isRisk && (
+                          {!isNeutral && isRisk && (
                             <div
                               className="h-full rounded-r-full bg-gradient-to-r from-rose-600 to-rose-500 transition-all duration-300"
                               style={{ width: `${pct}%` }}

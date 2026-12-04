@@ -158,7 +158,6 @@ def _grounded_fallback_reply(user_msg: str, res: dict | None, urgent: bool) -> s
             "Most risk here is driven by location/non-modifiable factors. Focus on wet-mopping dust, "
             "handwashing before meals, iron/calcium/vitamin-C-rich foods, and avoiding unregulated spices or cookware."
         )
-    lines.append("(Note: Add GEMINI_API_KEY in .env to enable live Google Gemini conversational responses.)")
     return "\n\n".join(lines)
 
 
@@ -292,7 +291,8 @@ def chat_with_leadsight(req: ChatRequest):
             model_used=model_name,
             requires_urgent_checkup=urgent,
         )
-    except Exception:
+    except Exception as exc:
+        print(f"[LeadSight Chat] Gemini API call failed ({model_name}): {exc}")
         return ChatResponse(
             reply=_grounded_fallback_reply(req.message, res, urgent),
             source="grounded_fallback",

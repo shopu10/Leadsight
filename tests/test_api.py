@@ -101,7 +101,7 @@ def test_predict_all_four_models_with_contributions(client, model_id):
     body = r.json()
     assert body["model_id"] == model_id
     assert 0.0 <= body["probability"] <= 1.0
-    assert len(body["contributions"]) >= 10
+    assert len(body["contributions"]) == 15
     if model_id == "logistic_regression":
         assert body["explanation_type"] == "exact_log_odds"
     else:

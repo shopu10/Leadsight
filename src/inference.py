@@ -31,8 +31,12 @@ def list_models(bundle: dict) -> list[dict]:
 
 
 def _group_label(transformed_name: str) -> str:
-    if any(k in transformed_name for k in ("division_code", "district_code", "area_type")):
-        return "Location (Division, District & Urban/Rural)"
+    if "division_code" in transformed_name:
+        return "Division"
+    if "district_code" in transformed_name:
+        return "District / City Corp"
+    if "area_type" in transformed_name:
+        return "Area Type (Urban / Rural)"
     if "water_source_group" in transformed_name:
         return "Drinking Water Source"
     if "floor_group" in transformed_name:
