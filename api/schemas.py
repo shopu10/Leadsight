@@ -3,40 +3,39 @@
 from typing import Literal
 from pydantic import BaseModel, Field
 
+ModelId = Literal[
+    "logistic_regression",
+    "hist_gradient_boosting",
+    "random_forest",
+    "mlp_neural_net",
+]
+
 
 class PredictionRequest(BaseModel):
     """15-question parent-accessible input payload (validated for 12-59 months)."""
 
-    # Continuous / ordinal features
-    child_age_months: float = Field(
-        ..., ge=12.0, le=59.0, description="Child age in months (strictly 12 to 59)."
-    )
-    mother_education_ord: float = Field(
-        ..., ge=0.0, le=5.0, description="0=None/Pre-primary, 1=Primary, 2=Lower Sec, 3=SSC, 4=HSC, 5=Higher."
-    )
-    sleeping_rooms_capped: float = Field(
-        ..., ge=1.0, le=4.0, description="Number of rooms used for sleeping (capped at 4)."
-    )
-    pica_freq_ord: float = Field(
-        ..., ge=1.0, le=4.0, description="1=Not at all, 2=<1/week, 3=1+/week, 4=Almost daily."
-    )
-    contact_surma_ord: float = Field(
-        ..., ge=1.0, le=4.0, description="1=Not at all, 2=<1/week, 3=1+/week, 4=Almost daily."
+    model_id: ModelId = Field(
+        "logistic_regression",
+        description="Selected model for inference (defaults to production Logistic Regression).",
     )
 
-    # Unscaled binary exposure flags
-    nearby_battery_yes: Literal[0, 1] = Field(0, description="Battery making/melting/breaking workshop nearby.")
-    nearby_ewaste_yes: Literal[0, 1] = Field(0, description="E-waste recycling nearby.")
-    nearby_auto_jewelry_yes: Literal[0, 1] = Field(0, description="Auto repair or jewelry workshop nearby.")
-    nearby_unsure_any: Literal[0, 1] = Field(0, description="Parent unsure about nearby workshops.")
-    contact_high_risk_job: Literal[0, 1] = Field(0, description="Regular contact works in battery/e-waste/auto/jewelry.")
-    contact_unsure_any: Literal[0, 1] = Field(0, description="Parent unsure about household contact jobs.")
+    child_age_months: float = Field(..., ge=12.0, le=59.0)
+    mother_education_ord: float = Field(..., ge=0.0, le=5.0)
+    sleeping_rooms_capped: float = Field(..., ge=1.0, le=4.0)
+    pica_freq_ord: float = Field(..., ge=1.0, le=4.0)
+    contact_surma_ord: float = Field(..., ge=1.0, le=4.0)
 
-    # Categorical features (exact match to production OneHotEncoder categories)
+    nearby_battery_yes: Literal[0, 1] = Field(0)
+    nearby_ewaste_yes: Literal[0, 1] = Field(0)
+    nearby_auto_jewelry_yes: Literal[0, 1] = Field(0)
+    nearby_unsure_any: Literal[0, 1] = Field(0)
+    contact_high_risk_job: Literal[0, 1] = Field(0)
+    contact_unsure_any: Literal[0, 1] = Field(0)
+
     child_sex: Literal["Male", "Female"]
     area_type: Literal["Urban", "Rural"]
-    division_code: str = Field(..., min_length=1, max_length=4, description="MICS7 division code (e.g. '30' for Dhaka).")
-    district_code: str = Field(..., min_length=1, max_length=4, description="MICS7 district code.")
+    division_code: str = Field(..., min_length=1, max_length=4)
+    district_code: str = Field(..., min_length=1, max_length=4)
     floor_group: Literal[
         "Natural_Earth_Dung", "Finished_Cement", "Finished_Tiles_Other", "Rudimentary_Other"
     ]
@@ -67,15 +66,36 @@ class RecommendationItem(BaseModel):
 
 
 class PredictionResponse(BaseModel):
+    model_id: ModelId
+    model_name: str
+    explanation_type: Literal["exact_log_odds", "black_box"]
+    model_roc_auc_weighted: float
+    model_ece_weighted: float
     probability: float
     probability_pct: float
     national_weighted_avg_pct: float
     tier: Literal["Low", "Moderate", "High", "Very High"]
     oof_observed_weighted_pct: float | None = None
     oof_n_children: int | None = None
-    decomposition_error: float
+    decomposition_error: float | None = None
     contributions: list[FactorContribution]
     recommendations: list[RecommendationItem]
+
+
+class ModelOption(BaseModel):
+    id: ModelId
+    name: str
+    recommended: bool
+    interpretable: bool
+    description: str
+    roc_auc_weighted: float
+    brier_weighted: float
+    ece_weighted: float
+
+
+class ModelsResponse(BaseModel):
+    default_model_id: ModelId
+    models: list[ModelOption]
 
 
 class HealthResponse(BaseModel):

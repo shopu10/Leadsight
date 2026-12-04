@@ -1,4 +1,4 @@
-"""LeadSight FastAPI backend serving calibrated lead-risk inference and 4-model benchmarks."""
+"""LeadSight FastAPI backend serving multi-model calibrated lead-risk inference and benchmarks."""
 
 from contextlib import asynccontextmanager
 import json
@@ -7,8 +7,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.schemas import HealthResponse, PredictionRequest, PredictionResponse
-from src.inference import load_bundle, predict_and_explain
+from api.schemas import HealthResponse, ModelsResponse, PredictionRequest, PredictionResponse
+from src.inference import list_models, load_bundle, predict_and_explain
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 CURVES_PATH = REPO_DIR / "docs" / "model_curves.json"
@@ -33,7 +33,7 @@ app = FastAPI(
         "Non-diagnostic childhood lead exposure screening API trained on Bangladesh MICS 2025 "
         "(n = 10,622 children aged 12–59 months; threshold >= 5 ug/dL)."
     ),
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -74,6 +74,15 @@ def get_geo_lookup():
     }
 
 
+@app.get("/api/v1/models", response_model=ModelsResponse, tags=["Inference"])
+def get_models():
+    bundle = app.state.bundle
+    return ModelsResponse(
+        default_model_id=bundle.get("default_model_id", "logistic_regression"),
+        models=list_models(bundle),
+    )
+
+
 @app.get("/api/v1/benchmarks", tags=["Model Evidence"])
 def get_benchmarks():
     if app.state.curves is None:
@@ -106,8 +115,13 @@ def predict_risk(payload: PredictionRequest):
             detail=f"district_code '{payload.district_code}' does not belong to division '{payload.division_code}'.",
         )
 
-    res = predict_and_explain(payload.model_dump(), bundle)
+    res = predict_and_explain(payload.model_dump(), bundle, model_id=payload.model_id)
     return PredictionResponse(
+        model_id=res["model_id"],
+        model_name=res["model_name"],
+        explanation_type=res["explanation_type"],
+        model_roc_auc_weighted=res["model_roc_auc_weighted"],
+        model_ece_weighted=res["model_ece_weighted"],
         probability=res["probability"],
         probability_pct=res["probability_pct"],
         national_weighted_avg_pct=res["national_weighted_avg_pct"],

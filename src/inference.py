@@ -1,4 +1,4 @@
-"""Production inference, exact additive log-odds attribution, and tailored guidance for LeadSight."""
+"""Production multi-model inference, exact log-odds attribution (LR), and tailored guidance."""
 
 from pathlib import Path
 import joblib
@@ -11,6 +11,23 @@ DEFAULT_MODEL_PATH = REPO_DIR / "models" / "leadsight_parent_model.joblib"
 
 def load_bundle(model_path: Path = DEFAULT_MODEL_PATH) -> dict:
     return joblib.load(model_path)
+
+
+def list_models(bundle: dict) -> list[dict]:
+    models = bundle.get("models", {})
+    out = []
+    for mid, m in models.items():
+        out.append({
+            "id": mid,
+            "name": m["name"],
+            "recommended": m["recommended"],
+            "interpretable": m["interpretable"],
+            "description": m["description"],
+            "roc_auc_weighted": m["metrics"]["roc_auc_weighted"],
+            "brier_weighted": m["metrics"]["brier_weighted"],
+            "ece_weighted": m["metrics"]["ece_weighted"],
+        })
+    return out
 
 
 def _group_label(transformed_name: str) -> str:
@@ -66,7 +83,6 @@ def build_recommendations(inputs: dict, tier: str) -> list[dict]:
     """Generate practical, non-diagnostic public-health guidance tied directly to user inputs."""
     recs = []
 
-    # 1. Blood testing guidance proportional to risk tier
     if tier in ("Very High", "High"):
         recs.append({
             "priority": "High Priority",
@@ -96,7 +112,6 @@ def build_recommendations(inputs: dict, tier: str) -> list[dict]:
             ),
         })
 
-    # 2. Modifiable pathway actions
     if inputs.get("interior_paint") == "Peeling_Paint":
         recs.append({
             "priority": "Actionable Home Step",
@@ -162,62 +177,79 @@ def build_recommendations(inputs: dict, tier: str) -> list[dict]:
     return recs
 
 
-def predict_and_explain(inputs: dict, bundle: dict) -> dict:
-    """Return calibrated probability, risk tier, exact grouped log-odds drivers, and action plan."""
+def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_regression") -> dict:
+    """Return probability, risk tier, exact log-odds drivers (LR only), and action plan."""
     age = float(inputs["child_age_months"])
     if not (12.0 <= age <= 59.0):
         raise ValueError("LeadSight is validated strictly for children aged 12 to 59 months.")
 
+    models = bundle.get("models", {})
+    if model_id not in models:
+        raise KeyError(f"Unknown model_id: '{model_id}'")
+
+    model_entry = models[model_id]
+    pipe = model_entry["pipeline"]
+    m_metrics = model_entry["metrics"]
+    m_tiers = model_entry["risk_tiers"]
+
     feature_cols = bundle["feature_columns"]
     row_df = pd.DataFrame([{c: inputs[c] for c in feature_cols}])
 
-    pipe = bundle["pipeline"]
-    prep = pipe.named_steps["prep"]
-    clf = pipe.named_steps["clf"]
-
     prob = float(pipe.predict_proba(row_df)[0, 1])
-    z = prep.transform(row_df)[0]
-    baseline = np.asarray(bundle["baseline_transformed_mean"], dtype=float)
-    coefs = clf.coef_[0]
-    intercept = float(clf.intercept_[0])
 
-    # Exact additive decomposition relative to nationally weighted MICS7 population average
-    raw_contribs = (z - baseline) * coefs
-    baseline_logit = float(intercept + np.dot(baseline, coefs))
-    model_logit = float(intercept + np.dot(z, coefs))
+    if model_entry["interpretable"]:
+        prep = pipe.named_steps["prep"]
+        clf = pipe.named_steps["clf"]
+        z = prep.transform(row_df)[0]
+        baseline = np.asarray(bundle["baseline_transformed_mean"], dtype=float)
+        coefs = clf.coef_[0]
+        intercept = float(clf.intercept_[0])
 
-    grouped = {}
-    for fname, cval in zip(bundle["transformed_feature_names"], raw_contribs):
-        grp = _group_label(fname)
-        grouped[grp] = grouped.get(grp, 0.0) + float(cval)
+        raw_contribs = (z - baseline) * coefs
+        baseline_logit = float(intercept + np.dot(baseline, coefs))
+        model_logit = float(intercept + np.dot(z, coefs))
 
-    contrib_df = (
-        pd.DataFrame([
-            {
-                "Factor": k,
-                "LogOdds_Shift": round(v, 4),
-                "Odds_Multiplier": round(float(np.exp(v)), 3),
-                "Direction": "Increases Risk" if v > 0.02 else ("Protective" if v < -0.02 else "Minimal Effect"),
-            }
-            for k, v in grouped.items()
-        ])
-        .sort_values("LogOdds_Shift", key=abs, ascending=False)
-        .reset_index(drop=True)
-    )
+        grouped = {}
+        for fname, cval in zip(bundle["transformed_feature_names"], raw_contribs):
+            grp = _group_label(fname)
+            grouped[grp] = grouped.get(grp, 0.0) + float(cval)
 
-    tier_info = classify_tier(prob, bundle["risk_tiers"])
+        contrib_df = (
+            pd.DataFrame([
+                {
+                    "Factor": k,
+                    "LogOdds_Shift": round(v, 4),
+                    "Odds_Multiplier": round(float(np.exp(v)), 3),
+                    "Direction": "Increases Risk" if v > 0.02 else ("Protective" if v < -0.02 else "Minimal Effect"),
+                }
+                for k, v in grouped.items()
+            ])
+            .sort_values("LogOdds_Shift", key=abs, ascending=False)
+            .reset_index(drop=True)
+        )
+        decomp_error = abs((baseline_logit + sum(grouped.values())) - model_logit)
+        explanation_type = "exact_log_odds"
+    else:
+        contrib_df = pd.DataFrame(columns=["Factor", "LogOdds_Shift", "Odds_Multiplier", "Direction"])
+        decomp_error = None
+        explanation_type = "black_box"
+
+    tier_info = classify_tier(prob, m_tiers)
     recommendations = build_recommendations(inputs, tier_info["tier"])
 
     return {
+        "model_id": model_id,
+        "model_name": model_entry["name"],
+        "explanation_type": explanation_type,
+        "model_roc_auc_weighted": m_metrics["roc_auc_weighted"],
+        "model_ece_weighted": m_metrics["ece_weighted"],
         "probability": prob,
         "probability_pct": round(prob * 100.0, 1),
-        "national_weighted_avg_pct": round(bundle["metrics"]["weighted_prevalence"] * 100.0, 1),
+        "national_weighted_avg_pct": round(m_metrics["weighted_prevalence"] * 100.0, 1),
         "tier": tier_info["tier"],
         "oof_observed_weighted_pct": tier_info["oof_observed_weighted_pct"],
         "oof_n_children": tier_info["oof_n_children"],
-        "baseline_logit": baseline_logit,
-        "model_logit": model_logit,
-        "decomposition_error": abs((baseline_logit + sum(grouped.values())) - model_logit),
+        "decomposition_error": decomp_error,
         "contributions": contrib_df,
         "recommendations": recommendations,
     }

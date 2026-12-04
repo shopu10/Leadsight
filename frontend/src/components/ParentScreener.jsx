@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  ShieldCheck,
+  Loader2,
+  ArrowRight,
+  Cpu,
+} from "lucide-react";
 
 const EDU_OPTIONS = [
   { label: "No formal education / Pre-primary", value: 0 },
@@ -78,12 +86,14 @@ const SELECT_CLS =
 
 export default function ParentScreener() {
   const [geo, setGeo] = useState(null);
-  const [loadingGeo, setLoadingGeo] = useState(true);
+  const [models, setModels] = useState([]);
+  const [loadingInit, setLoadingInit] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
 
   const [form, setForm] = useState({
+    model_id: "logistic_regression",
     child_age_months: 30,
     child_sex: "Male",
     mother_education_ord: 3,
@@ -106,41 +116,42 @@ export default function ParentScreener() {
   });
 
   useEffect(() => {
-    fetch("/api/v1/geo")
-      .then((r) => {
+    Promise.all([
+      fetch("/api/v1/geo").then((r) => {
         if (!r.ok) throw new Error(`Geo API HTTP ${r.status}`);
         return r.json();
-      })
-      .then((data) => {
-        setGeo(data);
-        const defaultDiv = data.division_to_districts["30"]
+      }),
+      fetch("/api/v1/models").then((r) => {
+        if (!r.ok) throw new Error(`Models API HTTP ${r.status}`);
+        return r.json();
+      }),
+    ])
+      .then(([geoData, modelsData]) => {
+        setGeo(geoData);
+        setModels(modelsData.models || []);
+        const defaultDiv = geoData.division_to_districts["30"]
           ? "30"
-          : Object.keys(data.division_to_districts)[0];
-        const defaultDist = data.division_to_districts[defaultDiv][0].code;
+          : Object.keys(geoData.division_to_districts)[0];
+        const defaultDist = geoData.division_to_districts[defaultDiv][0].code;
         setForm((prev) => ({
           ...prev,
+          model_id: modelsData.default_model_id || "logistic_regression",
           division_code: defaultDiv,
           district_code: defaultDist,
         }));
       })
       .catch((err) => setError(err.message))
-      .finally(() => setLoadingGeo(false));
+      .finally(() => setLoadingInit(false));
   }, []);
 
-  const handleDivisionChange = (divCode) => {
-    const firstDist = geo.division_to_districts[divCode][0].code;
-    setForm((prev) => ({ ...prev, division_code: divCode, district_code: firstDist }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const runPrediction = async (payload) => {
     setSubmitting(true);
     setError(null);
     try {
       const res = await fetch("/api/v1/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -154,10 +165,28 @@ export default function ParentScreener() {
     }
   };
 
-  if (loadingGeo) {
+  const handleDivisionChange = (divCode) => {
+    const firstDist = geo.division_to_districts[divCode][0].code;
+    setForm((prev) => ({ ...prev, division_code: divCode, district_code: firstDist }));
+  };
+
+  const handleModelChange = (modelId) => {
+    const updated = { ...form, model_id: modelId };
+    setForm(updated);
+    if (result) {
+      runPrediction(updated);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await runPrediction(form);
+  };
+
+  if (loadingInit) {
     return (
       <div className="flex items-center gap-2 text-slate-500 py-16 justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-teal-700" /> Loading Bangladesh division & district registry...
+        <Loader2 className="w-5 h-5 animate-spin text-teal-700" /> Loading Bangladesh registry & ML models...
       </div>
     );
   }
@@ -169,15 +198,17 @@ export default function ParentScreener() {
     : [];
   const distList = geo && form.division_code ? geo.division_to_districts[form.division_code] || [] : [];
 
-  const topFactors = result
-    ? result.contributions.filter((c) => Math.abs(c.LogOdds_Shift) >= 0.015).slice(0, 8)
-    : [];
+  const topFactors =
+    result && result.explanation_type === "exact_log_odds"
+      ? result.contributions.filter((c) => Math.abs(c.LogOdds_Shift) >= 0.015).slice(0, 8)
+      : [];
   const maxAbsShift = Math.max(0.25, ...topFactors.map((f) => Math.abs(f.LogOdds_Shift)));
   const tierStyle = result ? TIER_STYLES[result.tier] : null;
+  const activeModelMeta = models.find((m) => m.id === form.model_id);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* LEFT: 15-QUESTION FORM */}
+      {/* LEFT: MODEL SELECTOR + 15-QUESTION FORM */}
       <form
         onSubmit={handleSubmit}
         className="lg:col-span-7 space-y-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
@@ -189,8 +220,54 @@ export default function ParentScreener() {
           </p>
         </div>
 
+        {/* Model Selector Section */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-teal-700 flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5" /> Prediction Model
+            </h3>
+            <span className="text-[11px] text-slate-500">5-Fold PSU-Grouped CV (MICS 2025)</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {models.map((m) => {
+              const selected = form.model_id === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => handleModelChange(m.id)}
+                  className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                    selected
+                      ? "border-teal-700 bg-teal-50/70 ring-2 ring-teal-700/15"
+                      : "border-slate-200 bg-slate-50/50 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-900">{m.name}</span>
+                    {m.recommended ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-700 text-white">
+                        Recommended
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-200/80 text-slate-600">
+                        Black-Box
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 mt-1.5 text-[11px] font-mono text-slate-600 tabular-nums">
+                    <span>AUC {m.roc_auc_weighted.toFixed(4)}</span>
+                    <span>ECE {m.ece_weighted.toFixed(4)}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1 leading-snug">{m.description}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Section A */}
-        <div className="space-y-4">
+        <div className="space-y-4 pt-4 border-t border-slate-100">
           <h3 className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
             A. Child & Caregiver
           </h3>
@@ -460,7 +537,9 @@ export default function ParentScreener() {
           className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-          {submitting ? "Evaluating Risk Profile..." : "Estimate Childhood Lead Risk"}
+          {submitting
+            ? "Evaluating Risk Profile..."
+            : `Estimate Lead Risk (${activeModelMeta ? activeModelMeta.name : "Logistic Regression"})`}
         </button>
 
         {error && (
@@ -470,7 +549,7 @@ export default function ParentScreener() {
         )}
       </form>
 
-      {/* RIGHT: LIVE PREDICTION & LOG-ODDS EXPLANATION */}
+      {/* RIGHT: LIVE PREDICTION & EXPLANATION */}
       <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-6">
         {!result ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-10 text-center">
@@ -479,13 +558,23 @@ export default function ParentScreener() {
             </div>
             <p className="font-semibold text-slate-800">Awaiting Assessment Input</p>
             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs mx-auto">
-              Complete the 15 household questions and click <strong>Estimate Childhood Lead Risk</strong>{" "}
-              to run calibrated inference against the MICS 2025 model.
+              Select a model above, complete the 15 household questions, and click{" "}
+              <strong>Estimate Lead Risk</strong> to run calibrated inference against MICS 2025.
             </p>
           </div>
         ) : (
           <>
             <div className={`rounded-2xl border p-6 shadow-xs ${tierStyle.card}`}>
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-black/5 text-[11px]">
+                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Cpu className="w-3.5 h-3.5 text-teal-700" />
+                  {result.model_name}
+                </span>
+                <span className="font-mono text-slate-600 tabular-nums">
+                  AUC {result.model_roc_auc_weighted.toFixed(4)} • ECE {result.model_ece_weighted.toFixed(4)}
+                </span>
+              </div>
+
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -499,6 +588,7 @@ export default function ParentScreener() {
                   {result.tier} Risk
                 </span>
               </div>
+
               <div className={`mt-4 pt-3 border-t border-black/5 text-xs space-y-1 ${tierStyle.sub}`}>
                 <p>
                   National weighted average:{" "}
@@ -514,39 +604,64 @@ export default function ParentScreener() {
               </div>
             </div>
 
-            {/* Exact Log-Odds Factor Chart */}
+            {/* Factor Contributions (Exact for LR, Honest Notice for Black-Box) */}
             <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3.5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="text-sm font-semibold text-slate-900">Exact Factor Contributions</h3>
-                <span className="text-[11px] font-medium text-slate-500">Log-Odds vs. Baseline</span>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  {result.explanation_type === "exact_log_odds"
+                    ? "Exact Factor Contributions"
+                    : "Factor Attribution Unavailable"}
+                </h3>
+                <span className="text-[11px] font-medium text-slate-500">
+                  {result.explanation_type === "exact_log_odds" ? "Log-Odds vs. Baseline" : "Black-Box Model"}
+                </span>
               </div>
-              <div className="space-y-3">
-                {topFactors.map((f) => {
-                  const pct = Math.min(100, (Math.abs(f.LogOdds_Shift) / maxAbsShift) * 100);
-                  const isRisk = f.LogOdds_Shift > 0;
-                  return (
-                    <div key={f.Factor} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-700 font-medium truncate pr-2">{f.Factor}</span>
-                        <span
-                          className={`font-mono font-semibold tabular-nums ${
-                            isRisk ? "text-rose-700" : "text-teal-700"
-                          }`}
-                        >
-                          {isRisk ? "+" : ""}
-                          {f.LogOdds_Shift.toFixed(3)} ({f.Odds_Multiplier.toFixed(2)}×)
-                        </span>
+
+              {result.explanation_type === "exact_log_odds" ? (
+                <div className="space-y-3">
+                  {topFactors.map((f) => {
+                    const pct = Math.min(100, (Math.abs(f.LogOdds_Shift) / maxAbsShift) * 100);
+                    const isRisk = f.LogOdds_Shift > 0;
+                    return (
+                      <div key={f.Factor} className="space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-700 font-medium truncate pr-2">{f.Factor}</span>
+                          <span
+                            className={`font-mono font-semibold tabular-nums ${
+                              isRisk ? "text-rose-700" : "text-teal-700"
+                            }`}
+                          >
+                            {isRisk ? "+" : ""}
+                            {f.LogOdds_Shift.toFixed(3)} ({f.Odds_Multiplier.toFixed(2)}×)
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${isRisk ? "bg-rose-600" : "bg-teal-600"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${isRisk ? "bg-rose-600" : "bg-teal-600"}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    <strong>{result.model_name}</strong> is a non-linear black-box model, so it cannot decompose
+                    a single child&apos;s prediction into exact additive log-odds shifts. This lack of per-factor
+                    transparency—combined with lower AUC and higher calibration error (ECE)—is why{" "}
+                    <strong>Logistic Regression</strong> is the recommended production model.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleModelChange("logistic_regression")}
+                    className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    Switch to Logistic Regression for Exact Breakdown
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Recommendations */}
@@ -558,9 +673,9 @@ export default function ParentScreener() {
                 {result.recommendations.map((rec, idx) => (
                   <div key={idx} className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                      {rec.priority === "High" ? (
+                      {rec.priority.includes("High") ? (
                         <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                      ) : rec.priority === "Medium" ? (
+                      ) : rec.priority.includes("Actionable") || rec.priority.includes("Recommended") ? (
                         <Info className="w-4 h-4 text-amber-600 shrink-0" />
                       ) : (
                         <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />

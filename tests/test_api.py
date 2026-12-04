@@ -64,6 +64,16 @@ def test_geo_and_benchmarks_endpoints(client):
     assert "T3_Parent_Full" in b.json()["curves"]["tiers"]
 
 
+def test_models_endpoint(client):
+    r = client.get("/api/v1/models")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["default_model_id"] == "logistic_regression"
+    assert len(body["models"]) == 4
+    rec = [m for m in body["models"] if m["recommended"]]
+    assert len(rec) == 1 and rec[0]["id"] == "logistic_regression"
+
+
 def test_predict_risk_ordering_and_exact_math(client):
     low = client.post("/api/v1/predict", json=_sample_payload(client, high_risk=False))
     high = client.post("/api/v1/predict", json=_sample_payload(client, high_risk=True))
@@ -71,12 +81,31 @@ def test_predict_risk_ordering_and_exact_math(client):
     assert high.status_code == 200
 
     low_b, high_b = low.json(), high.json()
+    assert low_b["model_id"] == "logistic_regression"
+    assert low_b["explanation_type"] == "exact_log_odds"
     assert low_b["decomposition_error"] < 1e-12
     assert high_b["decomposition_error"] < 1e-12
     assert high_b["probability"] > low_b["probability"]
     assert low_b["tier"] == "Low"
     assert high_b["tier"] == "Very High"
     assert len(high_b["recommendations"]) > len(low_b["recommendations"])
+
+
+@pytest.mark.parametrize("model_id", ["logistic_regression", "hist_gradient_boosting", "random_forest", "mlp_neural_net"])
+def test_predict_all_four_models(client, model_id):
+    payload = _sample_payload(client, high_risk=True)
+    payload["model_id"] = model_id
+    r = client.post("/api/v1/predict", json=payload)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["model_id"] == model_id
+    assert 0.0 <= body["probability"] <= 1.0
+    if model_id == "logistic_regression":
+        assert body["explanation_type"] == "exact_log_odds"
+        assert len(body["contributions"]) > 0
+    else:
+        assert body["explanation_type"] == "black_box"
+        assert body["contributions"] == []
 
 
 @pytest.mark.parametrize("bad_age", [6, 11.9, 60, 72])
@@ -87,7 +116,7 @@ def test_predict_rejects_out_of_scope_age(client, bad_age):
     assert r.status_code == 422
 
 
-def test_predict_rejects_mismatched_geo_and_bad_category(client):
+def test_predict_rejects_mismatched_geo_bad_category_and_bad_model(client):
     geo = client.get("/api/v1/geo").json()["division_to_districts"]
     divs = list(geo.keys())
     payload = _sample_payload(client, high_risk=False)
@@ -98,3 +127,7 @@ def test_predict_rejects_mismatched_geo_and_bad_category(client):
     bad_cat = _sample_payload(client, high_risk=False)
     bad_cat["area_type"] = "Suburban"
     assert client.post("/api/v1/predict", json=bad_cat).status_code == 422
+
+    bad_model = _sample_payload(client, high_risk=False)
+    bad_model["model_id"] = "xgboost"
+    assert client.post("/api/v1/predict", json=bad_model).status_code == 422

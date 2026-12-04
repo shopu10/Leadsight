@@ -47,6 +47,44 @@
       "observed_weighted_pct": 83.3
     }
   ],
+  "models_summary": [
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression",
+      "recommended": true,
+      "interpretable": true,
+      "roc_auc_weighted": 0.7579,
+      "brier_weighted": 0.1872,
+      "ece_weighted": 0.0181
+    },
+    {
+      "id": "hist_gradient_boosting",
+      "name": "HistGradientBoosting",
+      "recommended": false,
+      "interpretable": false,
+      "roc_auc_weighted": 0.746,
+      "brier_weighted": 0.1928,
+      "ece_weighted": 0.0361
+    },
+    {
+      "id": "random_forest",
+      "name": "Random Forest",
+      "recommended": false,
+      "interpretable": false,
+      "roc_auc_weighted": 0.7493,
+      "brier_weighted": 0.1922,
+      "ece_weighted": 0.0364
+    },
+    {
+      "id": "mlp_neural_net",
+      "name": "MLP Neural Network",
+      "recommended": false,
+      "interpretable": false,
+      "roc_auc_weighted": 0.7481,
+      "brier_weighted": 0.1934,
+      "ece_weighted": 0.0388
+    }
+  ],
   "non_geographic_odds_ratios": [
     {
       "Feature": "cat__water_source_group_Piped_Dwelling_Yard",
