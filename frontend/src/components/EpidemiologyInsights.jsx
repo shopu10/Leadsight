@@ -3,8 +3,8 @@ import {
   Loader2,
   MapPin,
   Search,
+  PieChart,
   BarChart3,
-  Layers,
   ShieldAlert,
   RotateCcw,
 } from "lucide-react";
@@ -73,6 +73,116 @@ function prevalenceTextColor(pct) {
   return pct >= 35 || pct < 15 ? "#FFFFFF" : "#0F172A";
 }
 
+function DomainDonutChart({ slices, activeDomain, onSelectDomain, scopeLabel, totalCount }) {
+  const [hovered, setHovered] = useState(null);
+  const R = 72;
+  const C = 2 * Math.PI * R;
+
+  let cumulative = 0;
+  const arcs = slices.map((s) => {
+    const frac = s.share_pct / 100;
+    const segLen = Math.max(0, frac * C - 2);
+    const offset = -cumulative * C;
+    cumulative += frac;
+    return { ...s, segLen, offset };
+  });
+
+  const focused =
+    arcs.find((a) => a.domain === hovered) ||
+    arcs.find((a) => a.domain === activeDomain) ||
+    null;
+
+  return (
+    <div className="flex flex-col items-center space-y-4">
+      <div className="relative w-[220px] h-[220px]">
+        <svg viewBox="0 0 220 220" className="w-full h-full -rotate-90 select-none">
+          <circle cx="110" cy="110" r={R} fill="none" stroke="#F1F5F9" strokeWidth="26" />
+          {arcs.map((a) => {
+            const isSelected = activeDomain === a.domain;
+            const isDimmed = activeDomain && !isSelected;
+            return (
+              <circle
+                key={a.domain}
+                cx="110"
+                cy="110"
+                r={R}
+                fill="none"
+                stroke={a.color}
+                strokeWidth={isSelected || hovered === a.domain ? "31" : "26"}
+                strokeDasharray={`${a.segLen} ${C}`}
+                strokeDashoffset={a.offset}
+                opacity={isDimmed ? 0.3 : 1}
+                onMouseEnter={() => setHovered(a.domain)}
+                onMouseLeave={() => setHovered(null)}
+                onClick={() => onSelectDomain(isSelected ? null : a.domain)}
+                className="cursor-pointer transition-all duration-200"
+              />
+            );
+          })}
+        </svg>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-8">
+          {focused ? (
+            <>
+              <span
+                className="text-[10px] font-bold uppercase tracking-wider"
+                style={{ color: focused.color }}
+              >
+                {focused.domain}
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums mt-0.5">
+                {focused.share_pct.toFixed(1)}%
+              </span>
+              <span className="text-[10px] text-slate-500">
+                {focused.feature_count} model features
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {scopeLabel}
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums mt-0.5">
+                {totalCount}
+              </span>
+              <span className="text-[10px] text-slate-500">Click slice to filter</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="w-full space-y-1.5">
+        {arcs.map((a) => {
+          const isSelected = activeDomain === a.domain;
+          return (
+            <button
+              key={a.domain}
+              type="button"
+              onClick={() => onSelectDomain(isSelected ? null : a.domain)}
+              onMouseEnter={() => setHovered(a.domain)}
+              onMouseLeave={() => setHovered(null)}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs transition cursor-pointer ${
+                isSelected
+                  ? "border-slate-800 bg-slate-900 text-white"
+                  : "border-slate-100 bg-slate-50/80 hover:border-slate-300 text-slate-800"
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: a.color }} />
+                <span className="font-semibold truncate">{a.domain}</span>
+                <span className={`text-[10px] ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                  ({a.feature_count})
+                </span>
+              </div>
+              <span className="font-mono font-bold tabular-nums shrink-0">{a.share_pct.toFixed(1)}%</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function EpidemiologyInsights() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -80,7 +190,9 @@ export default function EpidemiologyInsights() {
   const [hoveredGeo, setHoveredGeo] = useState(null);
   const [distFilter, setDistFilter] = useState("top");
   const [search, setSearch] = useState("");
-  const [includeGeoImp, setIncludeGeoImp] = useState(false);
+  const [pieScope, setPieScope] = useState("all");
+  const [selectedDomain, setSelectedDomain] = useState(null);
+  const [sortBy, setSortBy] = useState("weight");
 
   useEffect(() => {
     fetch("/api/v1/insights")
@@ -127,6 +239,26 @@ export default function EpidemiologyInsights() {
     return list;
   }, [data, selectedDiv, search, distFilter]);
 
+  const visibleFeatures = useMemo(() => {
+    if (!data || !data.features_15) return [];
+    let list = data.features_15;
+    if (pieScope === "home") {
+      list = list.filter((f) => !f.is_geographic);
+    }
+    if (selectedDomain) {
+      list = list.filter((f) => f.domain === selectedDomain);
+    }
+    const sorted = [...list];
+    if (sortBy === "weight") {
+      sorted.sort((a, b) => b.log_odds_sd - a.log_odds_sd);
+    } else if (sortBy === "corr") {
+      sorted.sort((a, b) => b.data_assoc - a.data_assoc);
+    } else {
+      sorted.sort((a, b) => b.prevalence_spread_pp - a.prevalence_spread_pp);
+    }
+    return sorted;
+  }, [data, pieScope, selectedDomain, sortBy]);
+
   if (error) {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
@@ -135,28 +267,31 @@ export default function EpidemiologyInsights() {
     );
   }
 
-  if (!data) {
+  if (!data || !data.features_15) {
     return (
       <div className="flex items-center justify-center gap-2 py-16 text-slate-500">
-        <Loader2 className="w-5 h-5 animate-spin text-teal-700" /> Loading Bangladesh spatial exposure map & feature impact...
+        <Loader2 className="w-5 h-5 animate-spin text-teal-700" /> Loading Bangladesh map & 15-feature analytics...
       </div>
     );
   }
 
   const nat = data.national;
-  const activeImp = includeGeoImp
-    ? data.global_feature_importance
-    : data.global_feature_importance.filter((r) => !r.is_geographic);
-  const maxImpSD = Math.max(0.1, ...activeImp.map((r) => r.log_odds_sd));
-
-  const topORs = data.odds_ratios.slice(0, 16);
-  const maxAbsOR = Math.max(0.25, ...topORs.map((o) => Math.abs(o.log_odds)));
-
+  const activeSlices =
+    pieScope === "all" ? data.domain_shares_all : data.domain_shares_household;
+  const weightKey = pieScope === "all" ? "weight_share_all_pct" : "weight_share_home_pct";
+  const maxWeight = Math.max(1, ...visibleFeatures.map((f) => f[weightKey]));
+  const maxAssoc = Math.max(0.05, ...visibleFeatures.map((f) => f.data_assoc));
   const maxTierPct = Math.max(85, ...data.risk_tiers.map((t) => t.observed_weighted_pct));
+
+  const handleScopeSwitch = (nextScope) => {
+    setPieScope(nextScope);
+    if (nextScope === "home" && selectedDomain === "Geography") {
+      setSelectedDomain(null);
+    }
+  };
 
   return (
     <div className="space-y-5">
-      {/* KPI Headline Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           {
@@ -170,14 +305,14 @@ export default function EpidemiologyInsights() {
             sub: `${nat.max_district.name} (${nat.max_district.weighted_pct}%) vs. ${nat.min_district.name} (${nat.min_district.weighted_pct}%)`,
           },
           {
-            label: "CDC 3.5 µg/dL Sensitivity",
-            val: `${nat.weighted_pct_3_5.toFixed(1)}%`,
-            sub: "Survey-weighted share above 3.5 µg/dL",
+            label: "Production Model Inputs",
+            val: "15 Features",
+            sub: "3 geographic + 12 parent-accessible home/habit inputs",
           },
           {
-            label: "Geographic Units Mapped",
-            val: "8 Div · 67 Units",
-            sub: "64 districts + 3 City Corporations (MICS 2025)",
+            label: "Model Weight Split",
+            val: `${nat.geo_weight_share_pct.toFixed(1)}% / ${nat.home_weight_share_pct.toFixed(1)}%`,
+            sub: "Geography prior vs. 12 household factors",
           },
         ].map((k) => (
           <div key={k.label} className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-xs">
@@ -188,18 +323,17 @@ export default function EpidemiologyInsights() {
         ))}
       </div>
 
-      {/* VISUAL 1: BANGLADESH CHOROPLETH MAP + 67-DISTRICT SEVERITY EXPLORER */}
+      {/* ROW 1: BANGLADESH EXPOSURE MAP + 67-UNIT DISTRICT EXPLORER */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Interactive Bangladesh Exposure Map */}
         <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-rose-700" />
-                Bangladesh Childhood Lead Exposure Map (MICS 2025)
+                Bangladesh Childhood Lead Exposure Map (≥ 5 µg/dL)
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Deeper red = higher survey-weighted prevalence (≥ 5 µg/dL). Click a division to filter districts.
+                Deeper red = higher MICS 2025 weighted prevalence. Click any division to filter districts.
               </p>
             </div>
             {selectedDiv && (
@@ -219,12 +353,10 @@ export default function EpidemiologyInsights() {
                 viewBox="0 0 355 455"
                 className="w-full max-w-[330px] mx-auto h-auto rounded-xl border border-slate-100 bg-sky-50/35 select-none"
               >
-                {/* Bay of Bengal label */}
                 <text x="155" y="418" textAnchor="middle" fontSize="9.5" fontStyle="italic" fill="#64748B" opacity="0.7">
                   Bay of Bengal
                 </text>
 
-                {/* 8 Division Polygons */}
                 {Object.entries(DIVISION_SHAPES).map(([code, shape]) => {
                   const info = divByCode[code];
                   if (!info) return null;
@@ -241,7 +373,6 @@ export default function EpidemiologyInsights() {
                         setHoveredGeo({
                           title: `${info.name} Division`,
                           pct: info.weighted_pct,
-                          pct35: info.weighted_pct_3_5,
                           median: info.median_bll,
                           n: info.n,
                           elevated: info.elevated_n,
@@ -286,7 +417,6 @@ export default function EpidemiologyInsights() {
                   );
                 })}
 
-                {/* City Corp & Industrial Belt Hotspot Markers */}
                 {hotspotData.map((h) => (
                   <g
                     key={h.short}
@@ -298,7 +428,6 @@ export default function EpidemiologyInsights() {
                       setHoveredGeo({
                         title: h.dist.name,
                         pct: h.dist.weighted_pct,
-                        pct35: h.dist.weighted_pct_3_5,
                         median: h.dist.median_bll,
                         n: h.dist.n,
                         elevated: h.dist.elevated_n,
@@ -322,10 +451,8 @@ export default function EpidemiologyInsights() {
               </svg>
             </div>
 
-            {/* Right Sidebar inside Map Card: Live Hover HUD + Legend + Hotspots */}
             <div className="sm:col-span-4 space-y-3">
-              {/* Live Inspector Box */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3 min-h-[126px] flex flex-col justify-between">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3 min-h-[118px] flex flex-col justify-between">
                 {hoveredGeo ? (
                   <>
                     <div>
@@ -340,10 +467,6 @@ export default function EpidemiologyInsights() {
                       <div className="flex justify-between">
                         <span className="text-slate-500">≥5 µg/dL:</span>
                         <span className="font-mono font-bold text-rose-800">{hoveredGeo.pct.toFixed(1)}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">≥3.5 µg/dL:</span>
-                        <span className="font-mono font-semibold text-slate-800">{hoveredGeo.pct35.toFixed(1)}%</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Median BLL:</span>
@@ -362,7 +485,6 @@ export default function EpidemiologyInsights() {
                 )}
               </div>
 
-              {/* Heat Scale Legend */}
               <div className="space-y-1.5">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Prevalence Heat Scale
@@ -385,7 +507,6 @@ export default function EpidemiologyInsights() {
                 </div>
               </div>
 
-              {/* Explicit Hotspot Callouts */}
               <div className="pt-2 border-t border-slate-100 space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
                   Pinned Metro Hotspots
@@ -401,7 +522,6 @@ export default function EpidemiologyInsights() {
           </div>
         </div>
 
-        {/* Right: Interactive 67-Unit District Ranking */}
         <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -486,252 +606,206 @@ export default function EpidemiologyInsights() {
         </div>
       </div>
 
-      {/* VISUAL 2: GLOBAL FEATURE IMPACT (FOREST PLOT + 15-FEATURE IMPORTANCE) */}
+      {/* ROW 2: 4-DOMAIN WEIGHT DONUT + EXACT 15-FEATURE WEIGHT VS. DATA CORRELATION */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Non-Geographic Adjusted Odds Ratio Forest Plot */}
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3.5">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4 text-teal-700" />
-              Global Household Feature Effects (Adjusted Odds Ratios)
-            </h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Independent effect of each non-geographic feature in Logistic Regression after controlling for all 67 districts.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 text-[10px] font-bold uppercase tracking-wider px-1">
-            <span className="text-teal-700">← Protective (OR &lt; 1.00×)</span>
-            <span className="text-rose-700 text-right">Increases Risk (OR &gt; 1.00×) →</span>
-          </div>
-
-          <div className="space-y-2.5">
-            {topORs.map((item) => {
-              const isRisk = item.log_odds > 0;
-              const pct = Math.min(100, (Math.abs(item.log_odds) / maxAbsOR) * 100);
-              return (
-                <div key={item.feature} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-medium text-slate-800 truncate">{item.label}</span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0 hidden sm:inline">
-                        {item.category}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono tabular-nums shrink-0">
-                      <span className={`text-[11px] font-semibold ${isRisk ? "text-rose-700" : "text-teal-700"}`}>
-                        {isRisk ? "+" : ""}{item.log_odds.toFixed(3)}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                          isRisk
-                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                            : "bg-teal-50 text-teal-700 border border-teal-200"
-                        }`}
-                      >
-                        {item.odds_ratio.toFixed(2)}×
-                      </span>
-                    </div>
-                  </div>
-                  <div className="relative grid grid-cols-2 h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="flex justify-end border-r border-slate-400/80 pr-px">
-                      {!isRisk && (
-                        <div
-                          className="h-full rounded-l-full bg-teal-600"
-                          style={{ width: `${pct}%` }}
-                        />
-                      )}
-                    </div>
-                    <div className="flex justify-start pl-px">
-                      {isRisk && (
-                        <div
-                          className="h-full rounded-r-full bg-rose-600"
-                          style={{ width: `${pct}%` }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: 15-Feature Population Impact Ranking */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3.5">
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Global Feature Importance</h2>
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <PieChart className="w-4 h-4 text-teal-700" />
+                15-Feature Weight Share by Domain
+              </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Population SD of log-odds shift across n = 10,622 children
+                Share of Logistic Regression log-odds variance across Bangladesh
               </p>
             </div>
             <div className="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-semibold shrink-0">
               <button
                 type="button"
-                onClick={() => setIncludeGeoImp(false)}
+                onClick={() => handleScopeSwitch("all")}
                 className={`px-2 py-1 rounded-md cursor-pointer transition ${
-                  !includeGeoImp ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
-                }`}
-              >
-                12 Home
-              </button>
-              <button
-                type="button"
-                onClick={() => setIncludeGeoImp(true)}
-                className={`px-2 py-1 rounded-md cursor-pointer transition ${
-                  includeGeoImp ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
+                  pieScope === "all" ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
                 }`}
               >
                 All 15
               </button>
+              <button
+                type="button"
+                onClick={() => handleScopeSwitch("home")}
+                className={`px-2 py-1 rounded-md cursor-pointer transition ${
+                  pieScope === "home" ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
+                }`}
+              >
+                12 Home
+              </button>
             </div>
           </div>
 
-          <div className="space-y-2.5">
-            {activeImp.map((row) => {
-              const pct = Math.min(100, (row.log_odds_sd / maxImpSD) * 100);
-              const share = includeGeoImp ? row.share_all_pct : row.share_household_pct;
+          <DomainDonutChart
+            slices={activeSlices}
+            activeDomain={selectedDomain}
+            onSelectDomain={setSelectedDomain}
+            scopeLabel={pieScope === "all" ? "All Features" : "Home Only"}
+            totalCount={pieScope === "all" ? 15 : 12}
+          />
+
+          {selectedDomain && (
+            <button
+              type="button"
+              onClick={() => setSelectedDomain(null)}
+              className="w-full py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" /> Show all domains in feature chart
+            </button>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3.5">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <BarChart3 className="w-4 h-4 text-teal-700" />
+                {selectedDomain
+                  ? `${selectedDomain} Features (${visibleFeatures.length})`
+                  : pieScope === "all"
+                    ? "All 15 Model Features: Weight vs. Data Correlation"
+                    : "12 Household Features: Weight vs. Data Correlation"}
+              </h2>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Top bar = Model weight share · Bottom bar = Raw MICS 2025 association with ≥5 µg/dL (Cramér&apos;s V / |r|)
+              </p>
+            </div>
+
+            <div className="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-semibold shrink-0">
+              {[
+                { id: "weight", lbl: "By Weight" },
+                { id: "corr", lbl: "By Corr." },
+                { id: "spread", lbl: "By Risk Gap" },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSortBy(opt.id)}
+                  className={`px-2 py-1 rounded-md cursor-pointer transition ${
+                    sortBy === opt.id ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
+                  }`}
+                >
+                  {opt.lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-[10px] font-semibold text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-2 rounded-xs bg-teal-600" />
+              Model Weight Share (% of log-odds SD)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-2 rounded-xs bg-indigo-500" />
+              Data Association with Lead (0–1 scale: V or |r|)
+            </span>
+          </div>
+
+          <div className="space-y-3 max-h-[430px] overflow-y-auto pr-1">
+            {visibleFeatures.map((f) => {
+              const wPct = f[weightKey];
+              const wBar = Math.max(2, (wPct / maxWeight) * 100);
+              const cBar = Math.max(2, (f.data_assoc / maxAssoc) * 100);
+              const corrText =
+                f.signed_r !== null
+                  ? `r=${f.signed_r >= 0 ? "+" : ""}${f.signed_r.toFixed(3)}`
+                  : `V=${f.data_assoc.toFixed(3)}`;
+
               return (
-                <div key={row.factor} className="space-y-1">
+                <div key={f.factor} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-slate-800 truncate flex items-center gap-1.5">
-                      {row.factor}
-                      {row.is_geographic && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
-                          GEO
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-700 tabular-nums shrink-0">
-                      SD {row.log_odds_sd.toFixed(3)} · <strong>{share.toFixed(1)}%</strong>
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: f.color }}
+                      />
+                      <span className="font-semibold text-slate-800 truncate">{f.factor}</span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-[10.5px] tabular-nums shrink-0">
+                      <span className="font-bold text-slate-900">Wt {wPct.toFixed(1)}%</span>
+                      <span className="text-indigo-700 font-semibold">{corrText}</span>
+                      <span className="text-slate-500 hidden sm:inline">
+                        Δ {f.prevalence_spread_pp.toFixed(1)} pp
+                      </span>
+                    </div>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        row.is_geographic ? "bg-rose-600" : "bg-teal-600"
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
+
+                  <div className="space-y-1">
+                    <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{ width: `${Math.min(100, wBar)}%`, backgroundColor: f.color }}
+                      />
+                    </div>
+                    <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-indigo-500/85 transition-all duration-300"
+                        style={{ width: `${Math.min(100, cBar)}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
-
-          <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 leading-relaxed">
-            Toggle <strong>All 15</strong> vs. <strong>12 Home</strong> to show examiners why District/Division dominates national triage while Drinking Water, Floor, Wall, Paint, and Pica still separate risk within homes.
-          </p>
         </div>
       </div>
 
-      {/* VISUAL 3 & 4: RISK-TIER LIFT CHART + FEATURE ABLATION LADDER */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Visual 3: Risk-Tier Stratification / Lift */}
-        <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 pb-3">
+      {/* ROW 3: CLINICAL RISK-TIER STRATIFICATION */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-rose-700" />
-              Out-of-Fold Risk Tier Stratification & Lift
+              Out-of-Fold Clinical Risk-Tier Stratification (15-Feature Production Model)
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Observed MICS 2025 weighted blood-lead rate (≥ 5 µg/dL) inside each predicted tier
+              Observed MICS 2025 weighted blood-lead rate (≥ 5 µg/dL) inside each predicted tier vs. {nat.weighted_pct_5.toFixed(1)}% national average
             </p>
-          </div>
-
-          <div className="relative pt-4 pb-2">
-            {/* National Avg Dashed Line */}
-            <div
-              className="absolute left-0 right-0 border-t border-dashed border-slate-500 z-10 pointer-events-none flex justify-end"
-              style={{ bottom: `${(nat.weighted_pct_5 / maxTierPct) * 180 + 44}px` }}
-            >
-              <span className="text-[10px] font-mono font-semibold bg-white/90 px-1.5 text-slate-600 -mt-2.5">
-                National Avg {nat.weighted_pct_5.toFixed(1)}%
-              </span>
-            </div>
-
-            <div className="grid grid-cols-4 gap-3 items-end h-[224px]">
-              {data.risk_tiers.map((t) => {
-                const barH = Math.max(12, (t.observed_weighted_pct / maxTierPct) * 180);
-                const colorMap = {
-                  Low: "bg-emerald-600",
-                  Moderate: "bg-sky-600",
-                  High: "bg-amber-500",
-                  "Very High": "bg-rose-700",
-                };
-                return (
-                  <div key={t.tier} className="flex flex-col items-center justify-end h-full">
-                    <span className="font-mono text-xs font-bold text-slate-900 tabular-nums mb-1">
-                      {t.observed_weighted_pct.toFixed(1)}%
-                    </span>
-                    <div
-                      className={`w-full max-w-[72px] rounded-t-xl transition-all duration-300 ${
-                        colorMap[t.tier] || "bg-teal-600"
-                      }`}
-                      style={{ height: `${barH}px` }}
-                    />
-                    <div className="text-center mt-2">
-                      <p className="text-xs font-bold text-slate-800">{t.tier}</p>
-                      <p className="text-[10px] font-mono text-slate-500 tabular-nums">
-                        {t.lift_vs_national.toFixed(2)}× · n={t.n_children.toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         </div>
 
-        {/* Visual 4: Feature Ablation Ladder */}
-        <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-teal-700" />
-              Feature Ablation Ladder (446 Columns → 15 Questions)
-            </h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              5-Fold PSU-grouped weighted ROC-AUC across progressive feature & threshold tiers
-            </p>
+        <div className="relative pt-4 pb-2 max-w-3xl mx-auto">
+          <div
+            className="absolute left-0 right-0 border-t border-dashed border-slate-500 z-10 pointer-events-none flex justify-end"
+            style={{ bottom: `${(nat.weighted_pct_5 / maxTierPct) * 160 + 44}px` }}
+          >
+            <span className="text-[10px] font-mono font-semibold bg-white/90 px-1.5 text-slate-600 -mt-2.5">
+              National Avg {nat.weighted_pct_5.toFixed(1)}%
+            </span>
           </div>
 
-          <div className="space-y-3">
-            {data.ablation_ladder.map((step) => {
-              const isProd = step.id === "T3_Parent_Full";
-              const barPct = Math.max(8, ((step.roc_auc - 0.5) / 0.35) * 100);
+          <div className="grid grid-cols-4 gap-4 items-end h-[204px]">
+            {data.risk_tiers.map((t) => {
+              const barH = Math.max(12, (t.observed_weighted_pct / maxTierPct) * 160);
+              const colorMap = {
+                Low: "bg-emerald-600",
+                Moderate: "bg-sky-600",
+                High: "bg-amber-500",
+                "Very High": "bg-rose-700",
+              };
               return (
-                <div
-                  key={step.id}
-                  className={`rounded-xl border p-3 space-y-1.5 ${
-                    isProd ? "border-teal-300 bg-teal-50/60" : "border-slate-100 bg-slate-50/70"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-slate-900">{step.label}</span>
-                    <div className="flex items-center gap-2 font-mono tabular-nums shrink-0">
-                      <span className="font-bold text-slate-900">AUC {step.roc_auc.toFixed(4)}</span>
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          step.delta_vs_geo >= 0
-                            ? "bg-teal-100 text-teal-800"
-                            : "bg-slate-200 text-slate-700"
-                        }`}
-                      >
-                        {step.delta_vs_geo >= 0 ? "+" : ""}
-                        {step.delta_vs_geo.toFixed(4)} vs T1
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-200/80 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${isProd ? "bg-teal-700" : "bg-slate-500"}`}
-                      style={{ width: `${Math.min(100, barPct)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-500 tabular-nums">
-                    <span className="truncate">{step.note}</span>
-                    <span className="shrink-0 ml-2">Brier {step.brier.toFixed(4)} · n={step.n.toLocaleString()}</span>
+                <div key={t.tier} className="flex flex-col items-center justify-end h-full">
+                  <span className="font-mono text-xs font-bold text-slate-900 tabular-nums mb-1">
+                    {t.observed_weighted_pct.toFixed(1)}%
+                  </span>
+                  <div
+                    className={`w-full max-w-[84px] rounded-t-xl transition-all duration-300 ${
+                      colorMap[t.tier] || "bg-teal-600"
+                    }`}
+                    style={{ height: `${barH}px` }}
+                  />
+                  <div className="text-center mt-2">
+                    <p className="text-xs font-bold text-slate-800">{t.tier}</p>
+                    <p className="text-[10px] font-mono text-slate-500 tabular-nums">
+                      {t.lift_vs_national.toFixed(2)}× · n={t.n_children.toLocaleString()}
+                    </p>
                   </div>
                 </div>
               );

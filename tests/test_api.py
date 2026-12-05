@@ -155,7 +155,7 @@ def test_insights_endpoint(client):
     body = r.json()
     assert len(body["divisions"]) == 8
     assert len(body["districts"]) == 67
-    assert len(body["global_feature_importance"]) == 15
-    assert len(body["odds_ratios"]) >= 10
+    assert len(body["features_15"]) == 15
+    assert len(body["domain_shares_all"]) == 4
+    assert len(body["domain_shares_household"]) == 3
     assert len(body["risk_tiers"]) == 4
-    assert len(body["ablation_ladder"]) >= 4

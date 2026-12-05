@@ -3,7 +3,6 @@
     "n_children": 10622,
     "elevated_n": 3367,
     "weighted_pct_5": 38.51,
-    "weighted_pct_3_5": 66.18,
     "median_bll": 4.32,
     "max_district": {
       "code": "67",
@@ -14,7 +13,6 @@
       "n": 119,
       "elevated_n": 112,
       "weighted_pct": 93.7,
-      "weighted_pct_3_5": 99.3,
       "median_bll": 8.38
     },
     "min_district": {
@@ -26,10 +24,11 @@
       "n": 142,
       "elevated_n": 8,
       "weighted_pct": 5.0,
-      "weighted_pct_3_5": 35.2,
       "median_bll": 3.06
     },
-    "geographic_ratio": 18.7
+    "geographic_ratio": 18.7,
+    "geo_weight_share_pct": 51.5,
+    "home_weight_share_pct": 48.5
   },
   "divisions": [
     {
@@ -38,7 +37,6 @@
       "n": 1790,
       "elevated_n": 1029,
       "weighted_pct": 65.6,
-      "weighted_pct_3_5": 85.8,
       "median_bll": 6.23
     },
     {
@@ -47,7 +45,6 @@
       "n": 679,
       "elevated_n": 326,
       "weighted_pct": 47.0,
-      "weighted_pct_3_5": 82.6,
       "median_bll": 4.86
     },
     {
@@ -56,7 +53,6 @@
       "n": 2120,
       "elevated_n": 833,
       "weighted_pct": 42.3,
-      "weighted_pct_3_5": 72.2,
       "median_bll": 4.61
     },
     {
@@ -65,7 +61,6 @@
       "n": 658,
       "elevated_n": 171,
       "weighted_pct": 30.7,
-      "weighted_pct_3_5": 62.4,
       "median_bll": 4.08
     },
     {
@@ -74,7 +69,6 @@
       "n": 1088,
       "elevated_n": 292,
       "weighted_pct": 29.0,
-      "weighted_pct_3_5": 62.3,
       "median_bll": 3.96
     },
     {
@@ -83,7 +77,6 @@
       "n": 1524,
       "elevated_n": 289,
       "weighted_pct": 19.7,
-      "weighted_pct_3_5": 47.4,
       "median_bll": 3.39
     },
     {
@@ -92,7 +85,6 @@
       "n": 1615,
       "elevated_n": 258,
       "weighted_pct": 17.8,
-      "weighted_pct_3_5": 44.7,
       "median_bll": 3.33
     },
     {
@@ -101,7 +93,6 @@
       "n": 1148,
       "elevated_n": 169,
       "weighted_pct": 16.0,
-      "weighted_pct_3_5": 45.8,
       "median_bll": 3.31
     }
   ],
@@ -115,7 +106,6 @@
       "n": 119,
       "elevated_n": 112,
       "weighted_pct": 93.7,
-      "weighted_pct_3_5": 99.3,
       "median_bll": 8.38
     },
     {
@@ -127,7 +117,6 @@
       "n": 126,
       "elevated_n": 115,
       "weighted_pct": 92.1,
-      "weighted_pct_3_5": 98.2,
       "median_bll": 8.15
     },
     {
@@ -139,7 +128,6 @@
       "n": 81,
       "elevated_n": 74,
       "weighted_pct": 90.1,
-      "weighted_pct_3_5": 97.3,
       "median_bll": 9.51
     },
     {
@@ -151,7 +139,6 @@
       "n": 94,
       "elevated_n": 83,
       "weighted_pct": 89.6,
-      "weighted_pct_3_5": 98.1,
       "median_bll": 9.16
     },
     {
@@ -163,7 +150,6 @@
       "n": 153,
       "elevated_n": 101,
       "weighted_pct": 65.7,
-      "weighted_pct_3_5": 93.9,
       "median_bll": 6.01
     },
     {
@@ -175,7 +161,6 @@
       "n": 106,
       "elevated_n": 74,
       "weighted_pct": 65.7,
-      "weighted_pct_3_5": 82.4,
       "median_bll": 6.62
     },
     {
@@ -187,7 +172,6 @@
       "n": 117,
       "elevated_n": 77,
       "weighted_pct": 63.8,
-      "weighted_pct_3_5": 88.2,
       "median_bll": 5.9
     },
     {
@@ -199,7 +183,6 @@
       "n": 180,
       "elevated_n": 99,
       "weighted_pct": 53.9,
-      "weighted_pct_3_5": 89.0,
       "median_bll": 5.36
     },
     {
@@ -211,7 +194,6 @@
       "n": 124,
       "elevated_n": 63,
       "weighted_pct": 52.9,
-      "weighted_pct_3_5": 80.0,
       "median_bll": 5.06
     },
     {
@@ -223,7 +205,6 @@
       "n": 107,
       "elevated_n": 60,
       "weighted_pct": 52.3,
-      "weighted_pct_3_5": 79.9,
       "median_bll": 5.47
     },
     {
@@ -235,7 +216,6 @@
       "n": 165,
       "elevated_n": 79,
       "weighted_pct": 50.6,
-      "weighted_pct_3_5": 76.6,
       "median_bll": 5.06
     },
     {
@@ -247,7 +227,6 @@
       "n": 197,
       "elevated_n": 97,
       "weighted_pct": 50.4,
-      "weighted_pct_3_5": 82.4,
       "median_bll": 5.02
     },
     {
@@ -259,7 +238,6 @@
       "n": 227,
       "elevated_n": 112,
       "weighted_pct": 48.0,
-      "weighted_pct_3_5": 80.9,
       "median_bll": 4.94
     },
     {
@@ -271,7 +249,6 @@
       "n": 149,
       "elevated_n": 72,
       "weighted_pct": 47.4,
-      "weighted_pct_3_5": 82.5,
       "median_bll": 4.93
     },
     {
@@ -283,7 +260,6 @@
       "n": 98,
       "elevated_n": 47,
       "weighted_pct": 46.7,
-      "weighted_pct_3_5": 72.3,
       "median_bll": 4.68
     },
     {
@@ -295,7 +271,6 @@
       "n": 94,
       "elevated_n": 44,
       "weighted_pct": 46.5,
-      "weighted_pct_3_5": 74.7,
       "median_bll": 4.77
     },
     {
@@ -307,7 +282,6 @@
       "n": 135,
       "elevated_n": 63,
       "weighted_pct": 46.4,
-      "weighted_pct_3_5": 76.2,
       "median_bll": 4.76
     },
     {
@@ -319,7 +293,6 @@
       "n": 172,
       "elevated_n": 77,
       "weighted_pct": 45.4,
-      "weighted_pct_3_5": 70.4,
       "median_bll": 4.56
     },
     {
@@ -331,7 +304,6 @@
       "n": 141,
       "elevated_n": 63,
       "weighted_pct": 44.7,
-      "weighted_pct_3_5": 73.6,
       "median_bll": 4.82
     },
     {
@@ -343,7 +315,6 @@
       "n": 106,
       "elevated_n": 45,
       "weighted_pct": 43.4,
-      "weighted_pct_3_5": 84.0,
       "median_bll": 4.67
     },
     {
@@ -355,7 +326,6 @@
       "n": 136,
       "elevated_n": 59,
       "weighted_pct": 42.1,
-      "weighted_pct_3_5": 71.4,
       "median_bll": 4.67
     },
     {
@@ -367,7 +337,6 @@
       "n": 128,
       "elevated_n": 53,
       "weighted_pct": 40.5,
-      "weighted_pct_3_5": 76.7,
       "median_bll": 4.52
     },
     {
@@ -379,7 +348,6 @@
       "n": 175,
       "elevated_n": 64,
       "weighted_pct": 39.6,
-      "weighted_pct_3_5": 73.6,
       "median_bll": 4.56
     },
     {
@@ -391,7 +359,6 @@
       "n": 162,
       "elevated_n": 64,
       "weighted_pct": 39.0,
-      "weighted_pct_3_5": 72.3,
       "median_bll": 4.55
     },
     {
@@ -403,7 +370,6 @@
       "n": 133,
       "elevated_n": 48,
       "weighted_pct": 37.6,
-      "weighted_pct_3_5": 76.4,
       "median_bll": 4.53
     },
     {
@@ -415,7 +381,6 @@
       "n": 128,
       "elevated_n": 50,
       "weighted_pct": 37.3,
-      "weighted_pct_3_5": 71.0,
       "median_bll": 4.41
     },
     {
@@ -427,7 +392,6 @@
       "n": 114,
       "elevated_n": 41,
       "weighted_pct": 36.6,
-      "weighted_pct_3_5": 64.5,
       "median_bll": 4.16
     },
     {
@@ -439,7 +403,6 @@
       "n": 275,
       "elevated_n": 100,
       "weighted_pct": 36.3,
-      "weighted_pct_3_5": 71.3,
       "median_bll": 4.39
     },
     {
@@ -451,7 +414,6 @@
       "n": 152,
       "elevated_n": 50,
       "weighted_pct": 33.8,
-      "weighted_pct_3_5": 68.3,
       "median_bll": 4.2
     },
     {
@@ -463,7 +425,6 @@
       "n": 191,
       "elevated_n": 60,
       "weighted_pct": 32.7,
-      "weighted_pct_3_5": 59.2,
       "median_bll": 3.92
     },
     {
@@ -475,7 +436,6 @@
       "n": 157,
       "elevated_n": 46,
       "weighted_pct": 31.5,
-      "weighted_pct_3_5": 59.3,
       "median_bll": 3.83
     },
     {
@@ -487,7 +447,6 @@
       "n": 213,
       "elevated_n": 67,
       "weighted_pct": 30.0,
-      "weighted_pct_3_5": 56.2,
       "median_bll": 3.8
     },
     {
@@ -499,7 +458,6 @@
       "n": 271,
       "elevated_n": 87,
       "weighted_pct": 29.7,
-      "weighted_pct_3_5": 59.7,
       "median_bll": 3.89
     },
     {
@@ -511,7 +469,6 @@
       "n": 202,
       "elevated_n": 57,
       "weighted_pct": 28.4,
-      "weighted_pct_3_5": 64.9,
       "median_bll": 3.91
     },
     {
@@ -523,7 +480,6 @@
       "n": 135,
       "elevated_n": 40,
       "weighted_pct": 27.8,
-      "weighted_pct_3_5": 64.3,
       "median_bll": 3.95
     },
     {
@@ -535,7 +491,6 @@
       "n": 112,
       "elevated_n": 30,
       "weighted_pct": 27.8,
-      "weighted_pct_3_5": 57.9,
       "median_bll": 4.06
     },
     {
@@ -547,7 +502,6 @@
       "n": 203,
       "elevated_n": 53,
       "weighted_pct": 27.0,
-      "weighted_pct_3_5": 64.8,
       "median_bll": 4.01
     },
     {
@@ -559,7 +513,6 @@
       "n": 120,
       "elevated_n": 32,
       "weighted_pct": 26.3,
-      "weighted_pct_3_5": 56.7,
       "median_bll": 3.68
     },
     {
@@ -571,7 +524,6 @@
       "n": 213,
       "elevated_n": 51,
       "weighted_pct": 25.1,
-      "weighted_pct_3_5": 53.3,
       "median_bll": 3.58
     },
     {
@@ -583,7 +535,6 @@
       "n": 147,
       "elevated_n": 37,
       "weighted_pct": 24.4,
-      "weighted_pct_3_5": 55.9,
       "median_bll": 3.62
     },
     {
@@ -595,7 +546,6 @@
       "n": 198,
       "elevated_n": 48,
       "weighted_pct": 24.3,
-      "weighted_pct_3_5": 43.3,
       "median_bll": 3.26
     },
     {
@@ -607,7 +557,6 @@
       "n": 176,
       "elevated_n": 43,
       "weighted_pct": 23.4,
-      "weighted_pct_3_5": 53.9,
       "median_bll": 3.59
     },
     {
@@ -619,7 +568,6 @@
       "n": 159,
       "elevated_n": 35,
       "weighted_pct": 22.7,
-      "weighted_pct_3_5": 53.2,
       "median_bll": 3.61
     },
     {
@@ -631,7 +579,6 @@
       "n": 175,
       "elevated_n": 40,
       "weighted_pct": 22.0,
-      "weighted_pct_3_5": 55.3,
       "median_bll": 3.63
     },
     {
@@ -643,7 +590,6 @@
       "n": 179,
       "elevated_n": 40,
       "weighted_pct": 21.9,
-      "weighted_pct_3_5": 52.6,
       "median_bll": 3.56
     },
     {
@@ -655,7 +601,6 @@
       "n": 132,
       "elevated_n": 29,
       "weighted_pct": 21.5,
-      "weighted_pct_3_5": 56.7,
       "median_bll": 3.86
     },
     {
@@ -667,7 +612,6 @@
       "n": 169,
       "elevated_n": 36,
       "weighted_pct": 20.8,
-      "weighted_pct_3_5": 52.8,
       "median_bll": 3.58
     },
     {
@@ -679,7 +623,6 @@
       "n": 182,
       "elevated_n": 33,
       "weighted_pct": 20.1,
-      "weighted_pct_3_5": 43.0,
       "median_bll": 3.28
     },
     {
@@ -691,7 +634,6 @@
       "n": 196,
       "elevated_n": 39,
       "weighted_pct": 20.1,
-      "weighted_pct_3_5": 52.1,
       "median_bll": 3.58
     },
     {
@@ -703,7 +645,6 @@
       "n": 158,
       "elevated_n": 30,
       "weighted_pct": 19.8,
-      "weighted_pct_3_5": 48.9,
       "median_bll": 3.46
     },
     {
@@ -715,7 +656,6 @@
       "n": 168,
       "elevated_n": 32,
       "weighted_pct": 18.6,
-      "weighted_pct_3_5": 49.4,
       "median_bll": 3.46
     },
     {
@@ -727,7 +667,6 @@
       "n": 112,
       "elevated_n": 21,
       "weighted_pct": 18.4,
-      "weighted_pct_3_5": 49.7,
       "median_bll": 3.48
     },
     {
@@ -739,7 +678,6 @@
       "n": 213,
       "elevated_n": 38,
       "weighted_pct": 18.0,
-      "weighted_pct_3_5": 39.8,
       "median_bll": 3.08
     },
     {
@@ -751,7 +689,6 @@
       "n": 181,
       "elevated_n": 31,
       "weighted_pct": 17.9,
-      "weighted_pct_3_5": 50.3,
       "median_bll": 3.5
     },
     {
@@ -763,7 +700,6 @@
       "n": 159,
       "elevated_n": 26,
       "weighted_pct": 16.6,
-      "weighted_pct_3_5": 44.0,
       "median_bll": 3.34
     },
     {
@@ -775,7 +711,6 @@
       "n": 159,
       "elevated_n": 24,
       "weighted_pct": 15.8,
-      "weighted_pct_3_5": 35.7,
       "median_bll": 3.19
     },
     {
@@ -787,7 +722,6 @@
       "n": 188,
       "elevated_n": 25,
       "weighted_pct": 15.0,
-      "weighted_pct_3_5": 46.8,
       "median_bll": 3.24
     },
     {
@@ -799,7 +733,6 @@
       "n": 112,
       "elevated_n": 17,
       "weighted_pct": 14.2,
-      "weighted_pct_3_5": 50.4,
       "median_bll": 3.51
     },
     {
@@ -811,7 +744,6 @@
       "n": 156,
       "elevated_n": 18,
       "weighted_pct": 12.1,
-      "weighted_pct_3_5": 37.4,
       "median_bll": 3.14
     },
     {
@@ -823,7 +755,6 @@
       "n": 205,
       "elevated_n": 25,
       "weighted_pct": 11.3,
-      "weighted_pct_3_5": 42.7,
       "median_bll": 3.23
     },
     {
@@ -835,7 +766,6 @@
       "n": 211,
       "elevated_n": 22,
       "weighted_pct": 10.7,
-      "weighted_pct_3_5": 32.1,
       "median_bll": 2.99
     },
     {
@@ -847,7 +777,6 @@
       "n": 200,
       "elevated_n": 16,
       "weighted_pct": 7.9,
-      "weighted_pct_3_5": 30.1,
       "median_bll": 2.67
     },
     {
@@ -859,7 +788,6 @@
       "n": 176,
       "elevated_n": 13,
       "weighted_pct": 7.7,
-      "weighted_pct_3_5": 37.3,
       "median_bll": 2.97
     },
     {
@@ -871,7 +799,6 @@
       "n": 178,
       "elevated_n": 14,
       "weighted_pct": 7.1,
-      "weighted_pct_3_5": 29.6,
       "median_bll": 2.81
     },
     {
@@ -883,7 +810,6 @@
       "n": 133,
       "elevated_n": 9,
       "weighted_pct": 6.7,
-      "weighted_pct_3_5": 16.0,
       "median_bll": 2.42
     },
     {
@@ -895,7 +821,6 @@
       "n": 147,
       "elevated_n": 9,
       "weighted_pct": 5.9,
-      "weighted_pct_3_5": 23.7,
       "median_bll": 2.67
     },
     {
@@ -907,355 +832,272 @@
       "n": 142,
       "elevated_n": 8,
       "weighted_pct": 5.0,
-      "weighted_pct_3_5": 35.2,
       "median_bll": 3.06
     }
   ],
-  "global_feature_importance": [
+  "features_15": [
     {
       "factor": "Division",
+      "domain": "Geography",
+      "color": "#BE123C",
       "is_geographic": true,
       "log_odds_sd": 0.657,
       "odds_per_sd": 1.929,
-      "max_span_log_odds": 1.8251,
-      "share_all_pct": 26.0,
-      "share_household_pct": 0.0
+      "data_assoc": 0.3758,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 49.6,
+      "weight_share_all_pct": 26.0,
+      "weight_share_home_pct": 0.0
     },
     {
       "factor": "District / City Corp",
+      "domain": "Geography",
+      "color": "#BE123C",
       "is_geographic": true,
       "log_odds_sd": 0.5732,
       "odds_per_sd": 1.774,
-      "max_span_log_odds": 2.921,
-      "share_all_pct": 22.6,
-      "share_household_pct": 0.0
+      "data_assoc": 0.4524,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 88.7,
+      "weight_share_all_pct": 22.6,
+      "weight_share_home_pct": 0.0
     },
     {
       "factor": "Mother's Education Level",
+      "domain": "Child & Caregiver",
+      "color": "#2563EB",
       "is_geographic": false,
       "log_odds_sd": 0.2393,
       "odds_per_sd": 1.27,
-      "max_span_log_odds": 0.2393,
-      "share_all_pct": 9.5,
-      "share_household_pct": 19.5
+      "data_assoc": 0.0831,
+      "signed_r": -0.0831,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 12.4,
+      "weight_share_all_pct": 9.5,
+      "weight_share_home_pct": 19.5
     },
     {
       "factor": "Drinking Water Source",
+      "domain": "Home & Water",
+      "color": "#0F766E",
       "is_geographic": false,
       "log_odds_sd": 0.1529,
       "odds_per_sd": 1.165,
-      "max_span_log_odds": 0.3874,
-      "share_all_pct": 6.0,
-      "share_household_pct": 12.4
+      "data_assoc": 0.2523,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 31.7,
+      "weight_share_all_pct": 6.0,
+      "weight_share_home_pct": 12.4
     },
     {
       "factor": "Child's Sex",
+      "domain": "Child & Caregiver",
+      "color": "#2563EB",
       "is_geographic": false,
       "log_odds_sd": 0.1284,
       "odds_per_sd": 1.137,
-      "max_span_log_odds": 0.2572,
-      "share_all_pct": 5.1,
-      "share_household_pct": 10.5
+      "data_assoc": 0.041,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 4.1,
+      "weight_share_all_pct": 5.1,
+      "weight_share_home_pct": 10.5
     },
     {
       "factor": "Household Crowding (Sleeping Rooms)",
+      "domain": "Home & Water",
+      "color": "#0F766E",
       "is_geographic": false,
       "log_odds_sd": 0.1213,
       "odds_per_sd": 1.129,
-      "max_span_log_odds": 0.1213,
-      "share_all_pct": 4.8,
-      "share_household_pct": 9.9
+      "data_assoc": 0.0904,
+      "signed_r": -0.0904,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 13.5,
+      "weight_share_all_pct": 4.8,
+      "weight_share_home_pct": 9.9
     },
     {
       "factor": "Child's Age (12-59 months)",
+      "domain": "Child & Caregiver",
+      "color": "#2563EB",
       "is_geographic": false,
       "log_odds_sd": 0.1061,
       "odds_per_sd": 1.112,
-      "max_span_log_odds": 0.1061,
-      "share_all_pct": 4.2,
-      "share_household_pct": 8.6
+      "data_assoc": 0.0399,
+      "signed_r": -0.0399,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 6.0,
+      "weight_share_all_pct": 4.2,
+      "weight_share_home_pct": 8.6
     },
     {
       "factor": "Exterior Wall Material",
+      "domain": "Home & Water",
+      "color": "#0F766E",
       "is_geographic": false,
       "log_odds_sd": 0.0959,
       "odds_per_sd": 1.101,
-      "max_span_log_odds": 0.3269,
-      "share_all_pct": 3.8,
-      "share_household_pct": 7.8
+      "data_assoc": 0.1525,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 23.7,
+      "weight_share_all_pct": 3.8,
+      "weight_share_home_pct": 7.8
     },
     {
       "factor": "Household Surma (Kohl) Use",
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
       "is_geographic": false,
       "log_odds_sd": 0.0898,
       "odds_per_sd": 1.094,
-      "max_span_log_odds": 0.0898,
-      "share_all_pct": 3.5,
-      "share_household_pct": 7.3
+      "data_assoc": 0.0929,
+      "signed_r": 0.0929,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 13.8,
+      "weight_share_all_pct": 3.5,
+      "weight_share_home_pct": 7.3
     },
     {
       "factor": "Nearby Lead-Risk Workshops",
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
       "is_geographic": false,
       "log_odds_sd": 0.0841,
       "odds_per_sd": 1.088,
-      "max_span_log_odds": 0.3855,
-      "share_all_pct": 3.3,
-      "share_household_pct": 6.8
+      "data_assoc": 0.0635,
+      "signed_r": 0.0635,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 6.2,
+      "weight_share_all_pct": 3.3,
+      "weight_share_home_pct": 6.8
     },
     {
       "factor": "Home Floor Material",
+      "domain": "Home & Water",
+      "color": "#0F766E",
       "is_geographic": false,
       "log_odds_sd": 0.0741,
       "odds_per_sd": 1.077,
-      "max_span_log_odds": 0.3453,
-      "share_all_pct": 2.9,
-      "share_household_pct": 6.0
+      "data_assoc": 0.1577,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 23.1,
+      "weight_share_all_pct": 2.9,
+      "weight_share_home_pct": 6.0
     },
     {
       "factor": "Area Type (Urban / Rural)",
+      "domain": "Geography",
+      "color": "#BE123C",
       "is_geographic": true,
       "log_odds_sd": 0.0732,
       "odds_per_sd": 1.076,
-      "max_span_log_odds": 0.1608,
-      "share_all_pct": 2.9,
-      "share_household_pct": 0.0
+      "data_assoc": 0.1506,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 16.1,
+      "weight_share_all_pct": 2.9,
+      "weight_share_home_pct": 0.0
     },
     {
       "factor": "Eating Dirt, Clay, or Paint Chips (Pica)",
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
       "is_geographic": false,
       "log_odds_sd": 0.0467,
       "odds_per_sd": 1.048,
-      "max_span_log_odds": 0.0467,
-      "share_all_pct": 1.8,
-      "share_household_pct": 3.8
+      "data_assoc": 0.0636,
+      "signed_r": 0.0636,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 18.0,
+      "weight_share_all_pct": 1.8,
+      "weight_share_home_pct": 3.8
     },
     {
       "factor": "Household Contact Job Exposure",
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
       "is_geographic": false,
       "log_odds_sd": 0.045,
       "odds_per_sd": 1.046,
-      "max_span_log_odds": 0.224,
-      "share_all_pct": 1.8,
-      "share_household_pct": 3.7
+      "data_assoc": 0.056,
+      "signed_r": 0.056,
+      "metric_type": "Pearson r",
+      "prevalence_spread_pp": 8.3,
+      "weight_share_all_pct": 1.8,
+      "weight_share_home_pct": 3.7
     },
     {
       "factor": "Interior Paint Condition",
+      "domain": "Home & Water",
+      "color": "#0F766E",
       "is_geographic": false,
       "log_odds_sd": 0.0447,
       "odds_per_sd": 1.046,
-      "max_span_log_odds": 0.1424,
-      "share_all_pct": 1.8,
-      "share_household_pct": 3.6
+      "data_assoc": 0.1251,
+      "signed_r": null,
+      "metric_type": "Cram\u00e9r's V",
+      "prevalence_spread_pp": 13.0,
+      "weight_share_all_pct": 1.8,
+      "weight_share_home_pct": 3.6
     }
   ],
-  "odds_ratios": [
+  "domain_shares_all": [
     {
-      "feature": "cat__water_source_group_Piped_Dwelling_Yard",
-      "label": "Drinking Water: Piped (Home/Yard)",
-      "category": "Water & Home",
-      "log_odds": 0.3874,
-      "odds_ratio": 1.473,
-      "direction": "Increases Risk"
+      "domain": "Geography",
+      "color": "#BE123C",
+      "feature_count": 3,
+      "share_pct": 51.5,
+      "log_odds_sd_sum": 1.3034
     },
     {
-      "feature": "cat__floor_group_Rudimentary_Other",
-      "label": "Floor: Wood Planks / Rudimentary",
-      "category": "Water & Home",
-      "log_odds": 0.3453,
-      "odds_ratio": 1.412,
-      "direction": "Increases Risk"
+      "domain": "Home & Water",
+      "color": "#0F766E",
+      "feature_count": 5,
+      "share_pct": 19.3,
+      "log_odds_sd_sum": 0.4889
     },
     {
-      "feature": "cat__water_source_group_Piped_Shared_Public",
-      "label": "Drinking Water: Shared/Public Piped",
-      "category": "Water & Home",
-      "log_odds": 0.2839,
-      "odds_ratio": 1.328,
-      "direction": "Increases Risk"
+      "domain": "Child & Caregiver",
+      "color": "#2563EB",
+      "feature_count": 3,
+      "share_pct": 18.7,
+      "log_odds_sd_sum": 0.4738
     },
     {
-      "feature": "cat__wall_group_Tin",
-      "label": "Exterior Wall: Tin / Corrugated Sheet",
-      "category": "Water & Home",
-      "log_odds": 0.2821,
-      "odds_ratio": 1.326,
-      "direction": "Increases Risk"
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
+      "feature_count": 4,
+      "share_pct": 10.5,
+      "log_odds_sd_sum": 0.2656
+    }
+  ],
+  "domain_shares_household": [
+    {
+      "domain": "Home & Water",
+      "color": "#0F766E",
+      "feature_count": 5,
+      "share_pct": 39.8,
+      "log_odds_sd_sum": 0.4889
     },
     {
-      "feature": "cat__child_sex_Male",
-      "label": "Child Sex: Male",
-      "category": "Demographics",
-      "log_odds": 0.2572,
-      "odds_ratio": 1.293,
-      "direction": "Increases Risk"
+      "domain": "Child & Caregiver",
+      "color": "#2563EB",
+      "feature_count": 3,
+      "share_pct": 38.6,
+      "log_odds_sd_sum": 0.4738
     },
     {
-      "feature": "num__mother_education_ord",
-      "label": "Mother's Education (+1 SD higher)",
-      "category": "Demographics",
-      "log_odds": -0.2393,
-      "odds_ratio": 0.787,
-      "direction": "Protective"
-    },
-    {
-      "feature": "cat__wall_group_Cement_Concrete",
-      "label": "Exterior Wall: Cement / Concrete",
-      "category": "Water & Home",
-      "log_odds": 0.2,
-      "odds_ratio": 1.221,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__water_source_group_Other_Water_Source",
-      "label": "Drinking Water: Dug Well / Surface / Other",
-      "category": "Water & Home",
-      "log_odds": 0.1736,
-      "odds_ratio": 1.19,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "bin__nearby_ewaste_yes",
-      "label": "Nearby Ewaste Yes",
-      "category": "Other",
-      "log_odds": 0.1708,
-      "odds_ratio": 1.186,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__area_type_Urban",
-      "label": "Area Type Urban",
-      "category": "Other",
-      "log_odds": 0.1608,
-      "odds_ratio": 1.174,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__water_source_group_Tubewell_Deep",
-      "label": "Drinking Water: Deep Tubewell",
-      "category": "Water & Home",
-      "log_odds": 0.1487,
-      "odds_ratio": 1.16,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__floor_group_Finished_Tiles_Other",
-      "label": "Floor: Tiles / Finished Wood",
-      "category": "Water & Home",
-      "log_odds": 0.1473,
-      "odds_ratio": 1.159,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__floor_group_Finished_Cement",
-      "label": "Floor: Finished Cement",
-      "category": "Water & Home",
-      "log_odds": 0.1413,
-      "odds_ratio": 1.152,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "bin__contact_high_risk_job",
-      "label": "Contact High Risk Job",
-      "category": "Other",
-      "log_odds": 0.1253,
-      "odds_ratio": 1.133,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__interior_paint_Peeling_Paint",
-      "label": "Interior Paint: Peeling / Chipping",
-      "category": "Lead Sources",
-      "log_odds": 0.1221,
-      "odds_ratio": 1.13,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "num__sleeping_rooms_capped",
-      "label": "Sleeping Rooms (+1 SD less crowded)",
-      "category": "Water & Home",
-      "log_odds": -0.1213,
-      "odds_ratio": 0.886,
-      "direction": "Protective"
-    },
-    {
-      "feature": "num__child_age_months",
-      "label": "Child Age (+1 SD older, 12\u201359 mo)",
-      "category": "Demographics",
-      "log_odds": -0.1061,
-      "odds_ratio": 0.899,
-      "direction": "Protective"
-    },
-    {
-      "feature": "bin__contact_unsure_any",
-      "label": "Contact Unsure Any",
-      "category": "Other",
-      "log_odds": 0.0987,
-      "odds_ratio": 1.104,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "num__contact_surma_ord",
-      "label": "Household Surma / Kohl Use (+1 SD)",
-      "category": "Behavior",
-      "log_odds": 0.0898,
-      "odds_ratio": 1.094,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "bin__nearby_auto_jewelry_yes",
-      "label": "Nearby Auto Jewelry Yes",
-      "category": "Other",
-      "log_odds": 0.0849,
-      "odds_ratio": 1.089,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "bin__nearby_battery_yes",
-      "label": "Nearby Battery Yes",
-      "category": "Other",
-      "log_odds": 0.0686,
-      "odds_ratio": 1.071,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "bin__nearby_unsure_any",
-      "label": "Nearby Unsure Any",
-      "category": "Other",
-      "log_odds": 0.0612,
-      "odds_ratio": 1.063,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "num__pica_freq_ord",
-      "label": "Eating Dirt / Paint Chips \u2014 Pica (+1 SD)",
-      "category": "Behavior",
-      "log_odds": 0.0467,
-      "odds_ratio": 1.048,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__wall_group_Other_Wood",
-      "label": "Exterior Wall: Wood / Other",
-      "category": "Water & Home",
-      "log_odds": -0.0448,
-      "odds_ratio": 0.956,
-      "direction": "Protective"
-    },
-    {
-      "feature": "cat__wall_group_Bricks",
-      "label": "Exterior Wall: Bricks",
-      "category": "Water & Home",
-      "log_odds": 0.0211,
-      "odds_ratio": 1.021,
-      "direction": "Increases Risk"
-    },
-    {
-      "feature": "cat__interior_paint_Good_Paint",
-      "label": "Interior Paint: Painted (Good Condition)",
-      "category": "Lead Sources",
-      "log_odds": -0.0203,
-      "odds_ratio": 0.98,
-      "direction": "Protective"
+      "domain": "Habits & Lead Sources",
+      "color": "#D97706",
+      "feature_count": 4,
+      "share_pct": 21.6,
+      "log_odds_sd_sum": 0.2656
     }
   ],
   "risk_tiers": [
@@ -1290,63 +1132,6 @@
       "observed_unweighted_pct": 81.74,
       "observed_weighted_pct": 83.3,
       "lift_vs_national": 2.16
-    }
-  ],
-  "ablation_ladder": [
-    {
-      "id": "T1_Geo_Only",
-      "label": "T1: Geography Only",
-      "note": "Division + District + Urban/Rural",
-      "n": 10622,
-      "target": "Elevated_Lead",
-      "roc_auc": 0.7468,
-      "pr_auc": 0.6723,
-      "brier": 0.1905,
-      "delta_vs_geo": 0.0
-    },
-    {
-      "id": "T3_Parent_Full",
-      "label": "T3: 15-Question Production",
-      "note": "Geography + 12 parent-accessible home/behavior factors",
-      "n": 10622,
-      "target": "Elevated_Lead",
-      "roc_auc": 0.7591,
-      "pr_auc": 0.6926,
-      "brier": 0.187,
-      "delta_vs_geo": 0.0123
-    },
-    {
-      "id": "T3b_Parent_SoilCohort",
-      "label": "T3b: 15-Q (Soil Sub-Cohort)",
-      "note": "Same 15 features evaluated on soil-tested subset",
-      "n": 10535,
-      "target": "Elevated_Lead",
-      "roc_auc": 0.755,
-      "pr_auc": 0.6822,
-      "brier": 0.188,
-      "delta_vs_geo": 0.0082
-    },
-    {
-      "id": "T4_Parent_Plus_Soil",
-      "label": "T4: 15-Q + Lab Soil Metals",
-      "note": "Adds lab S_Lead, S_As, S_Cd, S_Hg (inaccessible to parents)",
-      "n": 10535,
-      "target": "Elevated_Lead",
-      "roc_auc": 0.7567,
-      "pr_auc": 0.6878,
-      "brier": 0.1871,
-      "delta_vs_geo": 0.0099
-    },
-    {
-      "id": "T5_Parent_Sens_3_5",
-      "label": "T5: Sensitivity (\u22653.5 \u00b5g/dL)",
-      "note": "CDC 3.5 \u00b5g/dL threshold check on 15 parent features",
-      "n": 10622,
-      "target": "Elevated_Lead_3_5",
-      "roc_auc": 0.7425,
-      "pr_auc": 0.8495,
-      "brier": 0.1879,
-      "delta_vs_geo": -0.0043
     }
   ]
 }
