@@ -147,3 +147,15 @@ def test_predict_rejects_mismatched_geo_bad_category_and_bad_model(client):
     bad_model = _sample_payload(client, high_risk=False)
     bad_model["model_id"] = "xgboost"
     assert client.post("/api/v1/predict", json=bad_model).status_code == 422
+
+
+def test_insights_endpoint(client):
+    r = client.get("/api/v1/insights")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["divisions"]) == 8
+    assert len(body["districts"]) == 67
+    assert len(body["global_feature_importance"]) == 15
+    assert len(body["odds_ratios"]) >= 10
+    assert len(body["risk_tiers"]) == 4
+    assert len(body["ablation_ladder"]) >= 4

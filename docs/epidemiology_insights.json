@@ -1,0 +1,1352 @@
+{
+  "national": {
+    "n_children": 10622,
+    "elevated_n": 3367,
+    "weighted_pct_5": 38.51,
+    "weighted_pct_3_5": 66.18,
+    "median_bll": 4.32,
+    "max_district": {
+      "code": "67",
+      "name": "Narayanganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 119,
+      "elevated_n": 112,
+      "weighted_pct": 93.7,
+      "weighted_pct_3_5": 99.3,
+      "median_bll": 8.38
+    },
+    "min_district": {
+      "code": "69",
+      "name": "Natore",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 142,
+      "elevated_n": 8,
+      "weighted_pct": 5.0,
+      "weighted_pct_3_5": 35.2,
+      "median_bll": 3.06
+    },
+    "geographic_ratio": 18.7
+  },
+  "divisions": [
+    {
+      "code": "30",
+      "name": "Dhaka",
+      "n": 1790,
+      "elevated_n": 1029,
+      "weighted_pct": 65.6,
+      "weighted_pct_3_5": 85.8,
+      "median_bll": 6.23
+    },
+    {
+      "code": "60",
+      "name": "Sylhet",
+      "n": 679,
+      "elevated_n": 326,
+      "weighted_pct": 47.0,
+      "weighted_pct_3_5": 82.6,
+      "median_bll": 4.86
+    },
+    {
+      "code": "20",
+      "name": "Chattogram",
+      "n": 2120,
+      "elevated_n": 833,
+      "weighted_pct": 42.3,
+      "weighted_pct_3_5": 72.2,
+      "median_bll": 4.61
+    },
+    {
+      "code": "45",
+      "name": "Mymensingh",
+      "n": 658,
+      "elevated_n": 171,
+      "weighted_pct": 30.7,
+      "weighted_pct_3_5": 62.4,
+      "median_bll": 4.08
+    },
+    {
+      "code": "10",
+      "name": "Barishal",
+      "n": 1088,
+      "elevated_n": 292,
+      "weighted_pct": 29.0,
+      "weighted_pct_3_5": 62.3,
+      "median_bll": 3.96
+    },
+    {
+      "code": "55",
+      "name": "Rangpur",
+      "n": 1524,
+      "elevated_n": 289,
+      "weighted_pct": 19.7,
+      "weighted_pct_3_5": 47.4,
+      "median_bll": 3.39
+    },
+    {
+      "code": "40",
+      "name": "Khulna",
+      "n": 1615,
+      "elevated_n": 258,
+      "weighted_pct": 17.8,
+      "weighted_pct_3_5": 44.7,
+      "median_bll": 3.33
+    },
+    {
+      "code": "50",
+      "name": "Rajshahi",
+      "n": 1148,
+      "elevated_n": 169,
+      "weighted_pct": 16.0,
+      "weighted_pct_3_5": 45.8,
+      "median_bll": 3.31
+    }
+  ],
+  "districts": [
+    {
+      "code": "67",
+      "name": "Narayanganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 119,
+      "elevated_n": 112,
+      "weighted_pct": 93.7,
+      "weighted_pct_3_5": 99.3,
+      "median_bll": 8.38
+    },
+    {
+      "code": "25",
+      "name": "Dhaka North City Corporation",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": true,
+      "n": 126,
+      "elevated_n": 115,
+      "weighted_pct": 92.1,
+      "weighted_pct_3_5": 98.2,
+      "median_bll": 8.15
+    },
+    {
+      "code": "20",
+      "name": "Dhaka South City Corporation",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": true,
+      "n": 81,
+      "elevated_n": 74,
+      "weighted_pct": 90.1,
+      "weighted_pct_3_5": 97.3,
+      "median_bll": 9.51
+    },
+    {
+      "code": "26",
+      "name": "Dhaka",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 94,
+      "elevated_n": 83,
+      "weighted_pct": 89.6,
+      "weighted_pct_3_5": 98.1,
+      "median_bll": 9.16
+    },
+    {
+      "code": "33",
+      "name": "Gazipur",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 153,
+      "elevated_n": 101,
+      "weighted_pct": 65.7,
+      "weighted_pct_3_5": 93.9,
+      "median_bll": 6.01
+    },
+    {
+      "code": "59",
+      "name": "Munshiganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 106,
+      "elevated_n": 74,
+      "weighted_pct": 65.7,
+      "weighted_pct_3_5": 82.4,
+      "median_bll": 6.62
+    },
+    {
+      "code": "68",
+      "name": "Narsingdi",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 117,
+      "elevated_n": 77,
+      "weighted_pct": 63.8,
+      "weighted_pct_3_5": 88.2,
+      "median_bll": 5.9
+    },
+    {
+      "code": "13",
+      "name": "Chandpur",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 180,
+      "elevated_n": 99,
+      "weighted_pct": 53.9,
+      "weighted_pct_3_5": 89.0,
+      "median_bll": 5.36
+    },
+    {
+      "code": "48",
+      "name": "Kishoreganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 124,
+      "elevated_n": 63,
+      "weighted_pct": 52.9,
+      "weighted_pct_3_5": 80.0,
+      "median_bll": 5.06
+    },
+    {
+      "code": "16",
+      "name": "Chattogram City Corporation",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": true,
+      "n": 107,
+      "elevated_n": 60,
+      "weighted_pct": 52.3,
+      "weighted_pct_3_5": 79.9,
+      "median_bll": 5.47
+    },
+    {
+      "code": "12",
+      "name": "Brahmanbaria",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 165,
+      "elevated_n": 79,
+      "weighted_pct": 50.6,
+      "weighted_pct_3_5": 76.6,
+      "median_bll": 5.06
+    },
+    {
+      "code": "90",
+      "name": "Sunamganj",
+      "division_code": "60",
+      "division_name": "Sylhet",
+      "is_city_corp": false,
+      "n": 197,
+      "elevated_n": 97,
+      "weighted_pct": 50.4,
+      "weighted_pct_3_5": 82.4,
+      "median_bll": 5.02
+    },
+    {
+      "code": "36",
+      "name": "Habiganj",
+      "division_code": "60",
+      "division_name": "Sylhet",
+      "is_city_corp": false,
+      "n": 227,
+      "elevated_n": 112,
+      "weighted_pct": 48.0,
+      "weighted_pct_3_5": 80.9,
+      "median_bll": 4.94
+    },
+    {
+      "code": "58",
+      "name": "Moulvibazar",
+      "division_code": "60",
+      "division_name": "Sylhet",
+      "is_city_corp": false,
+      "n": 149,
+      "elevated_n": 72,
+      "weighted_pct": 47.4,
+      "weighted_pct_3_5": 82.5,
+      "median_bll": 4.93
+    },
+    {
+      "code": "56",
+      "name": "Manikganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 98,
+      "elevated_n": 47,
+      "weighted_pct": 46.7,
+      "weighted_pct_3_5": 72.3,
+      "median_bll": 4.68
+    },
+    {
+      "code": "93",
+      "name": "Tangail",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 94,
+      "elevated_n": 44,
+      "weighted_pct": 46.5,
+      "weighted_pct_3_5": 74.7,
+      "median_bll": 4.77
+    },
+    {
+      "code": "86",
+      "name": "Shariatpur",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 135,
+      "elevated_n": 63,
+      "weighted_pct": 46.4,
+      "weighted_pct_3_5": 76.2,
+      "median_bll": 4.76
+    },
+    {
+      "code": "15",
+      "name": "Chattogram",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 172,
+      "elevated_n": 77,
+      "weighted_pct": 45.4,
+      "weighted_pct_3_5": 70.4,
+      "median_bll": 4.56
+    },
+    {
+      "code": "19",
+      "name": "Cumilla",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 141,
+      "elevated_n": 63,
+      "weighted_pct": 44.7,
+      "weighted_pct_3_5": 73.6,
+      "median_bll": 4.82
+    },
+    {
+      "code": "91",
+      "name": "Sylhet",
+      "division_code": "60",
+      "division_name": "Sylhet",
+      "is_city_corp": false,
+      "n": 106,
+      "elevated_n": 45,
+      "weighted_pct": 43.4,
+      "weighted_pct_3_5": 84.0,
+      "median_bll": 4.67
+    },
+    {
+      "code": "54",
+      "name": "Madaripur",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 136,
+      "elevated_n": 59,
+      "weighted_pct": 42.1,
+      "weighted_pct_3_5": 71.4,
+      "median_bll": 4.67
+    },
+    {
+      "code": "46",
+      "name": "Khagrachhari",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 128,
+      "elevated_n": 53,
+      "weighted_pct": 40.5,
+      "weighted_pct_3_5": 76.7,
+      "median_bll": 4.52
+    },
+    {
+      "code": "6",
+      "name": "Barishal",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 175,
+      "elevated_n": 64,
+      "weighted_pct": 39.6,
+      "weighted_pct_3_5": 73.6,
+      "median_bll": 4.56
+    },
+    {
+      "code": "61",
+      "name": "Mymensingh",
+      "division_code": "45",
+      "division_name": "Mymensingh",
+      "is_city_corp": false,
+      "n": 162,
+      "elevated_n": 64,
+      "weighted_pct": 39.0,
+      "weighted_pct_3_5": 72.3,
+      "median_bll": 4.55
+    },
+    {
+      "code": "47",
+      "name": "Khulna",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 133,
+      "elevated_n": 48,
+      "weighted_pct": 37.6,
+      "weighted_pct_3_5": 76.4,
+      "median_bll": 4.53
+    },
+    {
+      "code": "29",
+      "name": "Faridpur",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 128,
+      "elevated_n": 50,
+      "weighted_pct": 37.3,
+      "weighted_pct_3_5": 71.0,
+      "median_bll": 4.41
+    },
+    {
+      "code": "84",
+      "name": "Rangamati",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 114,
+      "elevated_n": 41,
+      "weighted_pct": 36.6,
+      "weighted_pct_3_5": 64.5,
+      "median_bll": 4.16
+    },
+    {
+      "code": "75",
+      "name": "Noakhali",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 275,
+      "elevated_n": 100,
+      "weighted_pct": 36.3,
+      "weighted_pct_3_5": 71.3,
+      "median_bll": 4.39
+    },
+    {
+      "code": "51",
+      "name": "Lakshmipur",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 152,
+      "elevated_n": 50,
+      "weighted_pct": 33.8,
+      "weighted_pct_3_5": 68.3,
+      "median_bll": 4.2
+    },
+    {
+      "code": "4",
+      "name": "Barguna",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 191,
+      "elevated_n": 60,
+      "weighted_pct": 32.7,
+      "weighted_pct_3_5": 59.2,
+      "median_bll": 3.92
+    },
+    {
+      "code": "72",
+      "name": "Netrakona",
+      "division_code": "45",
+      "division_name": "Mymensingh",
+      "is_city_corp": false,
+      "n": 157,
+      "elevated_n": 46,
+      "weighted_pct": 31.5,
+      "weighted_pct_3_5": 59.3,
+      "median_bll": 3.83
+    },
+    {
+      "code": "22",
+      "name": "Cox'S Bazar",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 213,
+      "elevated_n": 67,
+      "weighted_pct": 30.0,
+      "weighted_pct_3_5": 56.2,
+      "median_bll": 3.8
+    },
+    {
+      "code": "3",
+      "name": "Bandarban",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 271,
+      "elevated_n": 87,
+      "weighted_pct": 29.7,
+      "weighted_pct_3_5": 59.7,
+      "median_bll": 3.89
+    },
+    {
+      "code": "30",
+      "name": "Feni",
+      "division_code": "20",
+      "division_name": "Chattogram",
+      "is_city_corp": false,
+      "n": 202,
+      "elevated_n": 57,
+      "weighted_pct": 28.4,
+      "weighted_pct_3_5": 64.9,
+      "median_bll": 3.91
+    },
+    {
+      "code": "10",
+      "name": "Bogura",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 135,
+      "elevated_n": 40,
+      "weighted_pct": 27.8,
+      "weighted_pct_3_5": 64.3,
+      "median_bll": 3.95
+    },
+    {
+      "code": "38",
+      "name": "Joypurhat",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 112,
+      "elevated_n": 30,
+      "weighted_pct": 27.8,
+      "weighted_pct_3_5": 57.9,
+      "median_bll": 4.06
+    },
+    {
+      "code": "9",
+      "name": "Bhola",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 203,
+      "elevated_n": 53,
+      "weighted_pct": 27.0,
+      "weighted_pct_3_5": 64.8,
+      "median_bll": 4.01
+    },
+    {
+      "code": "35",
+      "name": "Gopalganj",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 120,
+      "elevated_n": 32,
+      "weighted_pct": 26.3,
+      "weighted_pct_3_5": 56.7,
+      "median_bll": 3.68
+    },
+    {
+      "code": "73",
+      "name": "Nilphamari",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 213,
+      "elevated_n": 51,
+      "weighted_pct": 25.1,
+      "weighted_pct_3_5": 53.3,
+      "median_bll": 3.58
+    },
+    {
+      "code": "87",
+      "name": "Satkhira",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 147,
+      "elevated_n": 37,
+      "weighted_pct": 24.4,
+      "weighted_pct_3_5": 55.9,
+      "median_bll": 3.62
+    },
+    {
+      "code": "49",
+      "name": "Kurigram",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 198,
+      "elevated_n": 48,
+      "weighted_pct": 24.3,
+      "weighted_pct_3_5": 43.3,
+      "median_bll": 3.26
+    },
+    {
+      "code": "79",
+      "name": "Pirojpur",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 176,
+      "elevated_n": 43,
+      "weighted_pct": 23.4,
+      "weighted_pct_3_5": 53.9,
+      "median_bll": 3.59
+    },
+    {
+      "code": "82",
+      "name": "Rajbari",
+      "division_code": "30",
+      "division_name": "Dhaka",
+      "is_city_corp": false,
+      "n": 159,
+      "elevated_n": 35,
+      "weighted_pct": 22.7,
+      "weighted_pct_3_5": 53.2,
+      "median_bll": 3.61
+    },
+    {
+      "code": "78",
+      "name": "Patuakhali",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 175,
+      "elevated_n": 40,
+      "weighted_pct": 22.0,
+      "weighted_pct_3_5": 55.3,
+      "median_bll": 3.63
+    },
+    {
+      "code": "85",
+      "name": "Rangpur",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 179,
+      "elevated_n": 40,
+      "weighted_pct": 21.9,
+      "weighted_pct_3_5": 52.6,
+      "median_bll": 3.56
+    },
+    {
+      "code": "1",
+      "name": "Bagerhat",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 132,
+      "elevated_n": 29,
+      "weighted_pct": 21.5,
+      "weighted_pct_3_5": 56.7,
+      "median_bll": 3.86
+    },
+    {
+      "code": "32",
+      "name": "Gaibandha",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 169,
+      "elevated_n": 36,
+      "weighted_pct": 20.8,
+      "weighted_pct_3_5": 52.8,
+      "median_bll": 3.58
+    },
+    {
+      "code": "44",
+      "name": "Jhenaidah",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 182,
+      "elevated_n": 33,
+      "weighted_pct": 20.1,
+      "weighted_pct_3_5": 43.0,
+      "median_bll": 3.28
+    },
+    {
+      "code": "65",
+      "name": "Narail",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 196,
+      "elevated_n": 39,
+      "weighted_pct": 20.1,
+      "weighted_pct_3_5": 52.1,
+      "median_bll": 3.58
+    },
+    {
+      "code": "89",
+      "name": "Sherpur",
+      "division_code": "45",
+      "division_name": "Mymensingh",
+      "is_city_corp": false,
+      "n": 158,
+      "elevated_n": 30,
+      "weighted_pct": 19.8,
+      "weighted_pct_3_5": 48.9,
+      "median_bll": 3.46
+    },
+    {
+      "code": "42",
+      "name": "Jhalokati",
+      "division_code": "10",
+      "division_name": "Barishal",
+      "is_city_corp": false,
+      "n": 168,
+      "elevated_n": 32,
+      "weighted_pct": 18.6,
+      "weighted_pct_3_5": 49.4,
+      "median_bll": 3.46
+    },
+    {
+      "code": "88",
+      "name": "Sirajganj",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 112,
+      "elevated_n": 21,
+      "weighted_pct": 18.4,
+      "weighted_pct_3_5": 49.7,
+      "median_bll": 3.48
+    },
+    {
+      "code": "52",
+      "name": "Lalmonirhat",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 213,
+      "elevated_n": 38,
+      "weighted_pct": 18.0,
+      "weighted_pct_3_5": 39.8,
+      "median_bll": 3.08
+    },
+    {
+      "code": "39",
+      "name": "Jamalpur",
+      "division_code": "45",
+      "division_name": "Mymensingh",
+      "is_city_corp": false,
+      "n": 181,
+      "elevated_n": 31,
+      "weighted_pct": 17.9,
+      "weighted_pct_3_5": 50.3,
+      "median_bll": 3.5
+    },
+    {
+      "code": "27",
+      "name": "Dinajpur",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 159,
+      "elevated_n": 26,
+      "weighted_pct": 16.6,
+      "weighted_pct_3_5": 44.0,
+      "median_bll": 3.34
+    },
+    {
+      "code": "76",
+      "name": "Pabna",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 159,
+      "elevated_n": 24,
+      "weighted_pct": 15.8,
+      "weighted_pct_3_5": 35.7,
+      "median_bll": 3.19
+    },
+    {
+      "code": "94",
+      "name": "Thakurgaon",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 188,
+      "elevated_n": 25,
+      "weighted_pct": 15.0,
+      "weighted_pct_3_5": 46.8,
+      "median_bll": 3.24
+    },
+    {
+      "code": "64",
+      "name": "Naogaon",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 112,
+      "elevated_n": 17,
+      "weighted_pct": 14.2,
+      "weighted_pct_3_5": 50.4,
+      "median_bll": 3.51
+    },
+    {
+      "code": "41",
+      "name": "Jashore",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 156,
+      "elevated_n": 18,
+      "weighted_pct": 12.1,
+      "weighted_pct_3_5": 37.4,
+      "median_bll": 3.14
+    },
+    {
+      "code": "77",
+      "name": "Panchagarh",
+      "division_code": "55",
+      "division_name": "Rangpur",
+      "is_city_corp": false,
+      "n": 205,
+      "elevated_n": 25,
+      "weighted_pct": 11.3,
+      "weighted_pct_3_5": 42.7,
+      "median_bll": 3.23
+    },
+    {
+      "code": "55",
+      "name": "Magura",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 211,
+      "elevated_n": 22,
+      "weighted_pct": 10.7,
+      "weighted_pct_3_5": 32.1,
+      "median_bll": 2.99
+    },
+    {
+      "code": "70",
+      "name": "Chapainababganj",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 200,
+      "elevated_n": 16,
+      "weighted_pct": 7.9,
+      "weighted_pct_3_5": 30.1,
+      "median_bll": 2.67
+    },
+    {
+      "code": "81",
+      "name": "Rajshahi",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 176,
+      "elevated_n": 13,
+      "weighted_pct": 7.7,
+      "weighted_pct_3_5": 37.3,
+      "median_bll": 2.97
+    },
+    {
+      "code": "18",
+      "name": "Chuadanga",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 178,
+      "elevated_n": 14,
+      "weighted_pct": 7.1,
+      "weighted_pct_3_5": 29.6,
+      "median_bll": 2.81
+    },
+    {
+      "code": "57",
+      "name": "Meherpur",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 133,
+      "elevated_n": 9,
+      "weighted_pct": 6.7,
+      "weighted_pct_3_5": 16.0,
+      "median_bll": 2.42
+    },
+    {
+      "code": "50",
+      "name": "Kushtia",
+      "division_code": "40",
+      "division_name": "Khulna",
+      "is_city_corp": false,
+      "n": 147,
+      "elevated_n": 9,
+      "weighted_pct": 5.9,
+      "weighted_pct_3_5": 23.7,
+      "median_bll": 2.67
+    },
+    {
+      "code": "69",
+      "name": "Natore",
+      "division_code": "50",
+      "division_name": "Rajshahi",
+      "is_city_corp": false,
+      "n": 142,
+      "elevated_n": 8,
+      "weighted_pct": 5.0,
+      "weighted_pct_3_5": 35.2,
+      "median_bll": 3.06
+    }
+  ],
+  "global_feature_importance": [
+    {
+      "factor": "Division",
+      "is_geographic": true,
+      "log_odds_sd": 0.657,
+      "odds_per_sd": 1.929,
+      "max_span_log_odds": 1.8251,
+      "share_all_pct": 26.0,
+      "share_household_pct": 0.0
+    },
+    {
+      "factor": "District / City Corp",
+      "is_geographic": true,
+      "log_odds_sd": 0.5732,
+      "odds_per_sd": 1.774,
+      "max_span_log_odds": 2.921,
+      "share_all_pct": 22.6,
+      "share_household_pct": 0.0
+    },
+    {
+      "factor": "Mother's Education Level",
+      "is_geographic": false,
+      "log_odds_sd": 0.2393,
+      "odds_per_sd": 1.27,
+      "max_span_log_odds": 0.2393,
+      "share_all_pct": 9.5,
+      "share_household_pct": 19.5
+    },
+    {
+      "factor": "Drinking Water Source",
+      "is_geographic": false,
+      "log_odds_sd": 0.1529,
+      "odds_per_sd": 1.165,
+      "max_span_log_odds": 0.3874,
+      "share_all_pct": 6.0,
+      "share_household_pct": 12.4
+    },
+    {
+      "factor": "Child's Sex",
+      "is_geographic": false,
+      "log_odds_sd": 0.1284,
+      "odds_per_sd": 1.137,
+      "max_span_log_odds": 0.2572,
+      "share_all_pct": 5.1,
+      "share_household_pct": 10.5
+    },
+    {
+      "factor": "Household Crowding (Sleeping Rooms)",
+      "is_geographic": false,
+      "log_odds_sd": 0.1213,
+      "odds_per_sd": 1.129,
+      "max_span_log_odds": 0.1213,
+      "share_all_pct": 4.8,
+      "share_household_pct": 9.9
+    },
+    {
+      "factor": "Child's Age (12-59 months)",
+      "is_geographic": false,
+      "log_odds_sd": 0.1061,
+      "odds_per_sd": 1.112,
+      "max_span_log_odds": 0.1061,
+      "share_all_pct": 4.2,
+      "share_household_pct": 8.6
+    },
+    {
+      "factor": "Exterior Wall Material",
+      "is_geographic": false,
+      "log_odds_sd": 0.0959,
+      "odds_per_sd": 1.101,
+      "max_span_log_odds": 0.3269,
+      "share_all_pct": 3.8,
+      "share_household_pct": 7.8
+    },
+    {
+      "factor": "Household Surma (Kohl) Use",
+      "is_geographic": false,
+      "log_odds_sd": 0.0898,
+      "odds_per_sd": 1.094,
+      "max_span_log_odds": 0.0898,
+      "share_all_pct": 3.5,
+      "share_household_pct": 7.3
+    },
+    {
+      "factor": "Nearby Lead-Risk Workshops",
+      "is_geographic": false,
+      "log_odds_sd": 0.0841,
+      "odds_per_sd": 1.088,
+      "max_span_log_odds": 0.3855,
+      "share_all_pct": 3.3,
+      "share_household_pct": 6.8
+    },
+    {
+      "factor": "Home Floor Material",
+      "is_geographic": false,
+      "log_odds_sd": 0.0741,
+      "odds_per_sd": 1.077,
+      "max_span_log_odds": 0.3453,
+      "share_all_pct": 2.9,
+      "share_household_pct": 6.0
+    },
+    {
+      "factor": "Area Type (Urban / Rural)",
+      "is_geographic": true,
+      "log_odds_sd": 0.0732,
+      "odds_per_sd": 1.076,
+      "max_span_log_odds": 0.1608,
+      "share_all_pct": 2.9,
+      "share_household_pct": 0.0
+    },
+    {
+      "factor": "Eating Dirt, Clay, or Paint Chips (Pica)",
+      "is_geographic": false,
+      "log_odds_sd": 0.0467,
+      "odds_per_sd": 1.048,
+      "max_span_log_odds": 0.0467,
+      "share_all_pct": 1.8,
+      "share_household_pct": 3.8
+    },
+    {
+      "factor": "Household Contact Job Exposure",
+      "is_geographic": false,
+      "log_odds_sd": 0.045,
+      "odds_per_sd": 1.046,
+      "max_span_log_odds": 0.224,
+      "share_all_pct": 1.8,
+      "share_household_pct": 3.7
+    },
+    {
+      "factor": "Interior Paint Condition",
+      "is_geographic": false,
+      "log_odds_sd": 0.0447,
+      "odds_per_sd": 1.046,
+      "max_span_log_odds": 0.1424,
+      "share_all_pct": 1.8,
+      "share_household_pct": 3.6
+    }
+  ],
+  "odds_ratios": [
+    {
+      "feature": "cat__water_source_group_Piped_Dwelling_Yard",
+      "label": "Drinking Water: Piped (Home/Yard)",
+      "category": "Water & Home",
+      "log_odds": 0.3874,
+      "odds_ratio": 1.473,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__floor_group_Rudimentary_Other",
+      "label": "Floor: Wood Planks / Rudimentary",
+      "category": "Water & Home",
+      "log_odds": 0.3453,
+      "odds_ratio": 1.412,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__water_source_group_Piped_Shared_Public",
+      "label": "Drinking Water: Shared/Public Piped",
+      "category": "Water & Home",
+      "log_odds": 0.2839,
+      "odds_ratio": 1.328,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__wall_group_Tin",
+      "label": "Exterior Wall: Tin / Corrugated Sheet",
+      "category": "Water & Home",
+      "log_odds": 0.2821,
+      "odds_ratio": 1.326,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__child_sex_Male",
+      "label": "Child Sex: Male",
+      "category": "Demographics",
+      "log_odds": 0.2572,
+      "odds_ratio": 1.293,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "num__mother_education_ord",
+      "label": "Mother's Education (+1 SD higher)",
+      "category": "Demographics",
+      "log_odds": -0.2393,
+      "odds_ratio": 0.787,
+      "direction": "Protective"
+    },
+    {
+      "feature": "cat__wall_group_Cement_Concrete",
+      "label": "Exterior Wall: Cement / Concrete",
+      "category": "Water & Home",
+      "log_odds": 0.2,
+      "odds_ratio": 1.221,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__water_source_group_Other_Water_Source",
+      "label": "Drinking Water: Dug Well / Surface / Other",
+      "category": "Water & Home",
+      "log_odds": 0.1736,
+      "odds_ratio": 1.19,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "bin__nearby_ewaste_yes",
+      "label": "Nearby Ewaste Yes",
+      "category": "Other",
+      "log_odds": 0.1708,
+      "odds_ratio": 1.186,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__area_type_Urban",
+      "label": "Area Type Urban",
+      "category": "Other",
+      "log_odds": 0.1608,
+      "odds_ratio": 1.174,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__water_source_group_Tubewell_Deep",
+      "label": "Drinking Water: Deep Tubewell",
+      "category": "Water & Home",
+      "log_odds": 0.1487,
+      "odds_ratio": 1.16,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__floor_group_Finished_Tiles_Other",
+      "label": "Floor: Tiles / Finished Wood",
+      "category": "Water & Home",
+      "log_odds": 0.1473,
+      "odds_ratio": 1.159,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__floor_group_Finished_Cement",
+      "label": "Floor: Finished Cement",
+      "category": "Water & Home",
+      "log_odds": 0.1413,
+      "odds_ratio": 1.152,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "bin__contact_high_risk_job",
+      "label": "Contact High Risk Job",
+      "category": "Other",
+      "log_odds": 0.1253,
+      "odds_ratio": 1.133,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__interior_paint_Peeling_Paint",
+      "label": "Interior Paint: Peeling / Chipping",
+      "category": "Lead Sources",
+      "log_odds": 0.1221,
+      "odds_ratio": 1.13,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "num__sleeping_rooms_capped",
+      "label": "Sleeping Rooms (+1 SD less crowded)",
+      "category": "Water & Home",
+      "log_odds": -0.1213,
+      "odds_ratio": 0.886,
+      "direction": "Protective"
+    },
+    {
+      "feature": "num__child_age_months",
+      "label": "Child Age (+1 SD older, 12\u201359 mo)",
+      "category": "Demographics",
+      "log_odds": -0.1061,
+      "odds_ratio": 0.899,
+      "direction": "Protective"
+    },
+    {
+      "feature": "bin__contact_unsure_any",
+      "label": "Contact Unsure Any",
+      "category": "Other",
+      "log_odds": 0.0987,
+      "odds_ratio": 1.104,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "num__contact_surma_ord",
+      "label": "Household Surma / Kohl Use (+1 SD)",
+      "category": "Behavior",
+      "log_odds": 0.0898,
+      "odds_ratio": 1.094,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "bin__nearby_auto_jewelry_yes",
+      "label": "Nearby Auto Jewelry Yes",
+      "category": "Other",
+      "log_odds": 0.0849,
+      "odds_ratio": 1.089,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "bin__nearby_battery_yes",
+      "label": "Nearby Battery Yes",
+      "category": "Other",
+      "log_odds": 0.0686,
+      "odds_ratio": 1.071,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "bin__nearby_unsure_any",
+      "label": "Nearby Unsure Any",
+      "category": "Other",
+      "log_odds": 0.0612,
+      "odds_ratio": 1.063,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "num__pica_freq_ord",
+      "label": "Eating Dirt / Paint Chips \u2014 Pica (+1 SD)",
+      "category": "Behavior",
+      "log_odds": 0.0467,
+      "odds_ratio": 1.048,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__wall_group_Other_Wood",
+      "label": "Exterior Wall: Wood / Other",
+      "category": "Water & Home",
+      "log_odds": -0.0448,
+      "odds_ratio": 0.956,
+      "direction": "Protective"
+    },
+    {
+      "feature": "cat__wall_group_Bricks",
+      "label": "Exterior Wall: Bricks",
+      "category": "Water & Home",
+      "log_odds": 0.0211,
+      "odds_ratio": 1.021,
+      "direction": "Increases Risk"
+    },
+    {
+      "feature": "cat__interior_paint_Good_Paint",
+      "label": "Interior Paint: Painted (Good Condition)",
+      "category": "Lead Sources",
+      "log_odds": -0.0203,
+      "odds_ratio": 0.98,
+      "direction": "Protective"
+    }
+  ],
+  "risk_tiers": [
+    {
+      "tier": "Low",
+      "n_children": 4748,
+      "weighted_pop_share_pct": 34.0,
+      "observed_unweighted_pct": 16.49,
+      "observed_weighted_pct": 17.23,
+      "lift_vs_national": 0.45
+    },
+    {
+      "tier": "Moderate",
+      "n_children": 3495,
+      "weighted_pop_share_pct": 32.8,
+      "observed_unweighted_pct": 33.16,
+      "observed_weighted_pct": 34.87,
+      "lift_vs_national": 0.91
+    },
+    {
+      "tier": "High",
+      "n_children": 1678,
+      "weighted_pop_share_pct": 20.34,
+      "observed_unweighted_pct": 50.77,
+      "observed_weighted_pct": 51.65,
+      "lift_vs_national": 1.34
+    },
+    {
+      "tier": "Very High",
+      "n_children": 701,
+      "weighted_pop_share_pct": 12.86,
+      "observed_unweighted_pct": 81.74,
+      "observed_weighted_pct": 83.3,
+      "lift_vs_national": 2.16
+    }
+  ],
+  "ablation_ladder": [
+    {
+      "id": "T1_Geo_Only",
+      "label": "T1: Geography Only",
+      "note": "Division + District + Urban/Rural",
+      "n": 10622,
+      "target": "Elevated_Lead",
+      "roc_auc": 0.7468,
+      "pr_auc": 0.6723,
+      "brier": 0.1905,
+      "delta_vs_geo": 0.0
+    },
+    {
+      "id": "T3_Parent_Full",
+      "label": "T3: 15-Question Production",
+      "note": "Geography + 12 parent-accessible home/behavior factors",
+      "n": 10622,
+      "target": "Elevated_Lead",
+      "roc_auc": 0.7591,
+      "pr_auc": 0.6926,
+      "brier": 0.187,
+      "delta_vs_geo": 0.0123
+    },
+    {
+      "id": "T3b_Parent_SoilCohort",
+      "label": "T3b: 15-Q (Soil Sub-Cohort)",
+      "note": "Same 15 features evaluated on soil-tested subset",
+      "n": 10535,
+      "target": "Elevated_Lead",
+      "roc_auc": 0.755,
+      "pr_auc": 0.6822,
+      "brier": 0.188,
+      "delta_vs_geo": 0.0082
+    },
+    {
+      "id": "T4_Parent_Plus_Soil",
+      "label": "T4: 15-Q + Lab Soil Metals",
+      "note": "Adds lab S_Lead, S_As, S_Cd, S_Hg (inaccessible to parents)",
+      "n": 10535,
+      "target": "Elevated_Lead",
+      "roc_auc": 0.7567,
+      "pr_auc": 0.6878,
+      "brier": 0.1871,
+      "delta_vs_geo": 0.0099
+    },
+    {
+      "id": "T5_Parent_Sens_3_5",
+      "label": "T5: Sensitivity (\u22653.5 \u00b5g/dL)",
+      "note": "CDC 3.5 \u00b5g/dL threshold check on 15 parent features",
+      "n": 10622,
+      "target": "Elevated_Lead_3_5",
+      "roc_auc": 0.7425,
+      "pr_auc": 0.8495,
+      "brier": 0.1879,
+      "delta_vs_geo": -0.0043
+    }
+  ]
+}

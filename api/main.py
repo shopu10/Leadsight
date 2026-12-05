@@ -21,6 +21,7 @@ from src.inference import list_models, load_bundle, predict_and_explain
 REPO_DIR = Path(__file__).resolve().parent.parent
 CURVES_PATH = REPO_DIR / "docs" / "model_curves.json"
 SUMMARY_PATH = REPO_DIR / "docs" / "production_model_summary.json"
+INSIGHTS_PATH = REPO_DIR / "docs" / "epidemiology_insights.json"
 ENV_PATH = REPO_DIR / ".env"
 
 
@@ -46,6 +47,9 @@ async def lifespan(app: FastAPI):
     )
     app.state.summary = (
         json.loads(SUMMARY_PATH.read_text(encoding="utf-8")) if SUMMARY_PATH.exists() else None
+    )
+    app.state.insights = (
+        json.loads(INSIGHTS_PATH.read_text(encoding="utf-8")) if INSIGHTS_PATH.exists() else None
     )
     yield
 
@@ -208,6 +212,13 @@ def get_benchmarks():
             else []
         ),
     }
+
+
+@app.get("/api/v1/insights", tags=["Model Evidence"])
+def get_epidemiology_insights():
+    if app.state.insights is None:
+        raise HTTPException(status_code=503, detail="Epidemiology insights file not loaded.")
+    return app.state.insights
 
 
 @app.post("/api/v1/predict", response_model=PredictionResponse, tags=["Inference"])
