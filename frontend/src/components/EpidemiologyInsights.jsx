@@ -616,7 +616,7 @@ export default function EpidemiologyInsights() {
                 15-Feature Weight Share by Domain
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Share of Logistic Regression log-odds variance across Bangladesh
+                Share of Logistic Regression log-odds SD across Bangladesh
               </p>
             </div>
             <div className="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-semibold shrink-0">

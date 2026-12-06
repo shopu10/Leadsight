@@ -354,3 +354,410 @@ def predict_and_explain(inputs: dict, bundle: dict, model_id: str = "logistic_re
         "modifiable_scenarios": scenarios,
         "recommendations": recommendations,
     }
+
+
+def _norm_code(val) -> str:
+    if val is None:
+        return ""
+    s = str(val).strip()
+    if s.endswith(".0"):
+        s = s[:-2]
+    return s
+
+
+def _parse_binary(val, default: int = 0) -> int:
+    if val is None or str(val).strip() == "":
+        return default
+    s = str(val).strip().lower()
+    if s in ("1", "1.0", "true", "yes", "y"):
+        return 1
+    if s in ("0", "0.0", "false", "no", "n"):
+        return 0
+    return int(float(s))
+
+
+def _resolve_geo_codes(raw_div, raw_dist, bundle: dict) -> tuple[str, str]:
+    div_labels = bundle["division_labels"]
+    dist_labels = bundle["district_labels"]
+    div_to_dists = bundle["division_to_districts"]
+
+    dist_to_div = {}
+    for dcode, items in div_to_dists.items():
+        for item in items:
+            dist_to_div[item["code"]] = dcode
+
+    div_name_to_code = {v.lower(): k for k, v in div_labels.items()}
+    dist_name_to_code = {v.lower(): k for k, v in dist_labels.items()}
+
+    dist_raw = _norm_code(raw_dist)
+    dist_code = None
+    if dist_raw in dist_labels:
+        dist_code = dist_raw
+    elif dist_raw.zfill(2) in dist_labels:
+        dist_code = dist_raw.zfill(2)
+    elif dist_raw.lstrip("0") in dist_labels:
+        dist_code = dist_raw.lstrip("0")
+    elif dist_raw.lower() in dist_name_to_code:
+        dist_code = dist_name_to_code[dist_raw.lower()]
+    else:
+        for nm, cd in dist_name_to_code.items():
+            if dist_raw and dist_raw.lower() in nm:
+                dist_code = cd
+                break
+
+    div_raw = _norm_code(raw_div)
+    div_code = None
+    if div_raw in div_labels:
+        div_code = div_raw
+    elif div_raw.zfill(2) in div_labels:
+        div_code = div_raw.zfill(2)
+    elif div_raw.lower() in div_name_to_code:
+        div_code = div_name_to_code[div_raw.lower()]
+
+    if dist_code and not div_code:
+        div_code = dist_to_div.get(dist_code)
+
+    if not dist_code:
+        raise ValueError(f"Unknown district_code/name: '{raw_dist}'")
+    if not div_code or div_code not in div_to_dists:
+        raise ValueError(f"Unknown division_code/name: '{raw_div}'")
+
+    expected_div = dist_to_div.get(dist_code)
+    if expected_div and expected_div != div_code:
+        raise ValueError(
+            f"district '{dist_labels.get(dist_code, dist_code)}' ({dist_code}) "
+            f"belongs to division '{div_labels.get(expected_div, expected_div)}' ({expected_div}), not '{div_code}'."
+        )
+    return div_code, dist_code
+
+
+def _batch_action(tier: str) -> str:
+    if tier == "Very High":
+        return "Urgent pediatric referral & venous BLL test"
+    if tier == "High":
+        return "Priority venous BLL screening & home dust remediation"
+    if tier == "Moderate":
+        return "Routine clinic screening & preventive hygiene check"
+    return "Standard preventive lead-safe guidance"
+
+
+def predict_batch(
+    raw_rows: list[dict],
+    bundle: dict,
+    model_id: str = "logistic_regression",
+    threshold: float = 0.40,
+) -> dict:
+    """Validate and run fast vectorized inference on a batch of survey rows."""
+    from api.schemas import PredictionRequest
+
+    models = bundle.get("models", {})
+    if model_id not in models:
+        raise KeyError(f"Unknown model_id: '{model_id}'")
+
+    model_entry = models[model_id]
+    pipe = model_entry["pipeline"]
+    prep = pipe.named_steps["prep"]
+    clf = pipe.named_steps["clf"]
+    m_metrics = model_entry["metrics"]
+    m_tiers = model_entry["risk_tiers"]
+    feature_cols = bundle["feature_columns"]
+    div_labels = bundle["division_labels"]
+    dist_labels = bundle["district_labels"]
+
+    valid_meta = []
+    valid_inputs = []
+    errors = []
+
+    for idx, raw in enumerate(raw_rows, start=1):
+        norm = {str(k).strip(): v for k, v in (raw or {}).items() if k is not None}
+        child_id = str(norm.get("child_id") or norm.get("id") or f"ROW-{idx:03d}").strip()
+        try:
+            div_code, dist_code = _resolve_geo_codes(
+                norm.get("division_code", norm.get("division", "")),
+                norm.get("district_code", norm.get("district", "")),
+                bundle,
+            )
+            candidate = {
+                "model_id": model_id,
+                "child_age_months": float(norm["child_age_months"]),
+                "mother_education_ord": float(norm["mother_education_ord"]),
+                "sleeping_rooms_capped": float(norm["sleeping_rooms_capped"]),
+                "pica_freq_ord": float(norm["pica_freq_ord"]),
+                "contact_surma_ord": float(norm["contact_surma_ord"]),
+                "nearby_battery_yes": _parse_binary(norm.get("nearby_battery_yes", 0)),
+                "nearby_ewaste_yes": _parse_binary(norm.get("nearby_ewaste_yes", 0)),
+                "nearby_auto_jewelry_yes": _parse_binary(norm.get("nearby_auto_jewelry_yes", 0)),
+                "nearby_unsure_any": _parse_binary(norm.get("nearby_unsure_any", 0)),
+                "contact_high_risk_job": _parse_binary(norm.get("contact_high_risk_job", 0)),
+                "contact_unsure_any": _parse_binary(norm.get("contact_unsure_any", 0)),
+                "child_sex": str(norm["child_sex"]).strip(),
+                "area_type": str(norm["area_type"]).strip(),
+                "division_code": div_code,
+                "district_code": dist_code,
+                "floor_group": str(norm["floor_group"]).strip(),
+                "wall_group": str(norm["wall_group"]).strip(),
+                "interior_paint": str(norm["interior_paint"]).strip(),
+                "water_source_group": str(norm["water_source_group"]).strip(),
+            }
+            validated = PredictionRequest(**candidate).model_dump()
+            valid_inputs.append(validated)
+            valid_meta.append((idx, child_id))
+        except Exception as exc:
+            msg = str(exc).splitlines()[0]
+            if "validation error" in msg.lower():
+                parts = [ln.strip() for ln in str(exc).splitlines() if ln.strip()]
+                msg = " | ".join(parts[1:3]) if len(parts) >= 3 else msg
+            errors.append({"row_number": idx, "child_id": child_id, "error": msg[:220]})
+
+    tier_order = ["Low", "Moderate", "High", "Very High"]
+    nat_avg = round(m_metrics["weighted_prevalence"] * 100.0, 1)
+
+    if not valid_inputs:
+        return {
+            "model_id": model_id,
+            "model_name": model_entry["name"],
+            "threshold": round(float(threshold), 2),
+            "total_rows": len(raw_rows),
+            "valid_rows": 0,
+            "invalid_rows": len(errors),
+            "mean_probability_pct": 0.0,
+            "median_probability_pct": 0.0,
+            "national_weighted_avg_pct": nat_avg,
+            "flagged_count": 0,
+            "flagged_pct": 0.0,
+            "high_very_high_count": 0,
+            "high_very_high_pct": 0.0,
+            "tier_counts": [{"tier": t, "count": 0, "pct": 0.0} for t in tier_order],
+            "district_summary": [],
+            "factor_prevalence": [],
+            "results": [],
+            "errors": errors,
+        }
+
+    valid_df = pd.DataFrame([{c: row[c] for c in feature_cols} for row in valid_inputs])
+    probs = pipe.predict_proba(valid_df)[:, 1]
+
+    # Fast top-driver extraction
+    top_drivers = []
+    if model_entry["interpretable"]:
+        Z = prep.transform(valid_df)
+        if hasattr(Z, "toarray"):
+            Z = Z.toarray()
+        Z = np.asarray(Z, dtype=float)
+        baseline = np.asarray(bundle["baseline_transformed_mean"], dtype=float)
+        coefs = clf.coef_[0]
+        raw_mat = (Z - baseline) * coefs
+
+        grouped_idx = {}
+        for j, fname in enumerate(bundle["transformed_feature_names"]):
+            grouped_idx.setdefault(_group_label(fname), []).append(j)
+        grp_names = list(grouped_idx.keys())
+        grp_mat = np.column_stack([raw_mat[:, idxs].sum(axis=1) for idxs in grouped_idx.values()])
+
+        for i in range(len(valid_inputs)):
+            row_vals = grp_mat[i]
+            best_pos = int(np.argmax(row_vals))
+            if row_vals[best_pos] > 0.03:
+                top_drivers.append(f"{grp_names[best_pos]} (+{row_vals[best_pos]:.2f})")
+            else:
+                best_abs = int(np.argmax(np.abs(row_vals)))
+                sign = "+" if row_vals[best_abs] >= 0 else ""
+                top_drivers.append(f"{grp_names[best_abs]} ({sign}{row_vals[best_abs]:.2f})")
+    else:
+        for row in valid_inputs:
+            flags = []
+            if row["interior_paint"] == "Peeling_Paint":
+                flags.append("Peeling Paint")
+            if row["pica_freq_ord"] >= 2:
+                flags.append("Pica Habit")
+            if row["contact_surma_ord"] >= 2:
+                flags.append("Surma Use")
+            if any(row[k] == 1 for k in ("nearby_battery_yes", "nearby_ewaste_yes", "nearby_auto_jewelry_yes")):
+                flags.append("Nearby Workshop")
+            if row["contact_high_risk_job"] == 1:
+                flags.append("High-Risk Job")
+            top_drivers.append(flags[0] if flags else f"Location ({dist_labels.get(row['district_code'], row['district_code'])})")
+
+    results = []
+    tier_map = {t: 0 for t in tier_order}
+    dist_agg = {}
+
+    for i, ((row_num, child_id), inp, p_val) in enumerate(zip(valid_meta, valid_inputs, probs)):
+        p_float = float(p_val)
+        p_pct = round(p_float * 100.0, 1)
+        tier = classify_tier(p_float, m_tiers)["tier"]
+        flagged = p_float >= float(threshold)
+        tier_map[tier] += 1
+
+        div_name = div_labels.get(inp["division_code"], inp["division_code"])
+        dist_name = dist_labels.get(inp["district_code"], inp["district_code"])
+
+        da = dist_agg.setdefault(
+            (dist_name, div_name),
+            {"n": 0, "sum_pct": 0.0, "hv": 0, "flagged": 0},
+        )
+        da["n"] += 1
+        da["sum_pct"] += p_pct
+        if tier in ("High", "Very High"):
+            da["hv"] += 1
+        if flagged:
+            da["flagged"] += 1
+
+        results.append({
+            "row_number": row_num,
+            "child_id": child_id,
+            "division_name": div_name,
+            "district_name": dist_name,
+            "area_type": inp["area_type"],
+            "child_age_months": inp["child_age_months"],
+            "child_sex": inp["child_sex"],
+            "probability": round(p_float, 4),
+            "probability_pct": p_pct,
+            "tier": tier,
+            "flagged": flagged,
+            "top_driver": top_drivers[i],
+            "recommended_action": _batch_action(tier),
+        })
+
+    n_valid = len(results)
+    flagged_cnt = sum(1 for r in results if r["flagged"])
+    hv_cnt = tier_map["High"] + tier_map["Very High"]
+
+    tier_counts = [
+        {"tier": t, "count": tier_map[t], "pct": round(tier_map[t] / n_valid * 100.0, 1)}
+        for t in tier_order
+    ]
+
+    district_summary = sorted(
+        [
+            {
+                "district_name": dname,
+                "division_name": vname,
+                "n": v["n"],
+                "mean_risk_pct": round(v["sum_pct"] / v["n"], 1),
+                "high_very_high_count": v["hv"],
+                "flagged_count": v["flagged"],
+            }
+            for (dname, vname), v in dist_agg.items()
+        ],
+        key=lambda x: x["mean_risk_pct"],
+        reverse=True,
+    )
+
+    exposure_checks = [
+        ("Peeling Interior Paint", lambda r: r["interior_paint"] == "Peeling_Paint"),
+        ("Child Pica (Soil/Clay/Paint)", lambda r: r["pica_freq_ord"] >= 2),
+        ("Household Surma / Kohl Use", lambda r: r["contact_surma_ord"] >= 2),
+        (
+            "Nearby Lead-Risk Workshop",
+            lambda r: any(r[k] == 1 for k in ("nearby_battery_yes", "nearby_ewaste_yes", "nearby_auto_jewelry_yes")),
+        ),
+        ("Household Contact High-Risk Job", lambda r: r["contact_high_risk_job"] == 1),
+        (
+            "Piped Drinking Water",
+            lambda r: r["water_source_group"] in ("Piped_Dwelling_Yard", "Piped_Shared_Public"),
+        ),
+    ]
+    factor_prevalence = [
+        {
+            "factor": label,
+            "exposed_count": cnt,
+            "exposed_pct": round(cnt / n_valid * 100.0, 1),
+        }
+        for label, fn in exposure_checks
+        for cnt in [sum(1 for r in valid_inputs if fn(r))]
+    ]
+    factor_prevalence.sort(key=lambda x: x["exposed_pct"], reverse=True)
+
+    return {
+        "model_id": model_id,
+        "model_name": model_entry["name"],
+        "threshold": round(float(threshold), 2),
+        "total_rows": len(raw_rows),
+        "valid_rows": n_valid,
+        "invalid_rows": len(errors),
+        "mean_probability_pct": round(float(np.mean(probs)) * 100.0, 1),
+        "median_probability_pct": round(float(np.median(probs)) * 100.0, 1),
+        "national_weighted_avg_pct": nat_avg,
+        "flagged_count": flagged_cnt,
+        "flagged_pct": round(flagged_cnt / n_valid * 100.0, 1),
+        "high_very_high_count": hv_cnt,
+        "high_very_high_pct": round(hv_cnt / n_valid * 100.0, 1),
+        "tier_counts": tier_counts,
+        "district_summary": district_summary,
+        "factor_prevalence": factor_prevalence,
+        "results": results,
+        "errors": errors,
+    }
+
+
+def build_sample_survey_rows(bundle: dict) -> list[dict]:
+    """Generate a realistic 25-child multi-district Bangladesh field survey matching the 15-feature schema."""
+    dist_to_div = {}
+    for dcode, items in bundle["division_to_districts"].items():
+        for item in items:
+            dist_to_div[item["code"]] = dcode
+    dist_labels = bundle["district_labels"]
+
+    def _find_geo(fragment: str) -> tuple[str, str]:
+        frag = fragment.lower()
+        for code, name in dist_labels.items():
+            if frag in name.lower():
+                return dist_to_div[code], code
+        first_div = next(iter(bundle["division_to_districts"]))
+        return first_div, bundle["division_to_districts"][first_div][0]["code"]
+
+    profiles = [
+        ("Narayanganj", "Urban", 26, "Male", 1, 1, 3, 2, 1, 0, 1, 0, 1, 0, "Natural_Earth_Dung", "Tin", "Peeling_Paint", "Piped_Shared_Public"),
+        ("Narayanganj", "Urban", 34, "Female", 2, 2, 2, 1, 1, 1, 0, 0, 0, 0, "Finished_Cement", "Bricks", "Peeling_Paint", "Piped_Dwelling_Yard"),
+        ("Narayanganj", "Rural", 19, "Male", 0, 1, 4, 3, 0, 0, 1, 0, 1, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Shallow"),
+        ("Dhaka North", "Urban", 31, "Male", 3, 2, 2, 1, 0, 1, 1, 0, 0, 0, "Finished_Cement", "Cement_Concrete", "Peeling_Paint", "Piped_Dwelling_Yard"),
+        ("Dhaka North", "Urban", 45, "Female", 4, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Tiles_Other", "Cement_Concrete", "Good_Paint", "Piped_Dwelling_Yard"),
+        ("Dhaka North", "Urban", 22, "Male", 1, 1, 3, 2, 1, 0, 0, 0, 1, 0, "Rudimentary_Other", "Tin", "Peeling_Paint", "Piped_Shared_Public"),
+        ("Dhaka South", "Urban", 28, "Female", 2, 2, 2, 2, 1, 0, 1, 0, 1, 0, "Finished_Cement", "Bricks", "Peeling_Paint", "Piped_Shared_Public"),
+        ("Dhaka South", "Urban", 50, "Male", 3, 2, 1, 1, 0, 0, 1, 0, 0, 0, "Finished_Cement", "Cement_Concrete", "Good_Paint", "Piped_Dwelling_Yard"),
+        ("Gazipur", "Urban", 37, "Male", 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, "Finished_Cement", "Bricks", "Good_Paint", "Piped_Dwelling_Yard"),
+        ("Gazipur", "Rural", 16, "Female", 1, 2, 3, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Shallow"),
+        ("Chattogram City", "Urban", 24, "Male", 2, 2, 2, 2, 0, 1, 1, 0, 0, 0, "Finished_Cement", "Cement_Concrete", "Peeling_Paint", "Piped_Dwelling_Yard"),
+        ("Chattogram City", "Urban", 41, "Female", 4, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Tiles_Other", "Cement_Concrete", "Good_Paint", "Tubewell_Deep"),
+        ("Khulna", "Urban", 30, "Male", 3, 2, 2, 1, 0, 0, 1, 0, 0, 0, "Finished_Cement", "Bricks", "Good_Paint", "Tubewell_Deep"),
+        ("Khulna", "Rural", 48, "Female", 2, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Shallow"),
+        ("Khulna", "Rural", 21, "Male", 1, 1, 3, 2, 0, 0, 0, 0, 1, 0, "Natural_Earth_Dung", "Natural_Mud_Bamboo", "No_Paint", "Tubewell_Shallow"),
+        ("Sylhet", "Urban", 36, "Female", 3, 3, 1, 2, 0, 0, 0, 0, 0, 0, "Finished_Cement", "Bricks", "Good_Paint", "Piped_Dwelling_Yard"),
+        ("Sylhet", "Rural", 29, "Male", 1, 2, 2, 3, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Deep"),
+        ("Barishal", "Rural", 44, "Female", 2, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Deep"),
+        ("Mymensingh", "Rural", 25, "Male", 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Shallow"),
+        ("Cumilla", "Rural", 39, "Female", 3, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Cement", "Bricks", "Good_Paint", "Tubewell_Deep"),
+        ("Rajshahi", "Urban", 33, "Male", 4, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Tiles_Other", "Bricks", "Good_Paint", "Tubewell_Deep"),
+        ("Rajshahi", "Rural", 52, "Female", 2, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Natural_Mud_Bamboo", "No_Paint", "Tubewell_Shallow"),
+        ("Rangpur", "Rural", 47, "Male", 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, "Natural_Earth_Dung", "Tin", "No_Paint", "Tubewell_Shallow"),
+        ("Natore", "Rural", 38, "Female", 3, 3, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Cement", "Bricks", "Good_Paint", "Tubewell_Deep"),
+        ("Natore", "Rural", 54, "Female", 4, 4, 1, 1, 0, 0, 0, 0, 0, 0, "Finished_Cement", "Bricks", "No_Paint", "Tubewell_Deep"),
+    ]
+
+    rows = []
+    for idx, p in enumerate(profiles, start=1):
+        div_code, dist_code = _find_geo(p[0])
+        rows.append({
+            "child_id": f"BD-SURV-{idx:03d}",
+            "division_code": div_code,
+            "district_code": dist_code,
+            "area_type": p[1],
+            "child_age_months": p[2],
+            "child_sex": p[3],
+            "mother_education_ord": p[4],
+            "sleeping_rooms_capped": p[5],
+            "pica_freq_ord": p[6],
+            "contact_surma_ord": p[7],
+            "nearby_battery_yes": p[8],
+            "nearby_ewaste_yes": p[9],
+            "nearby_auto_jewelry_yes": p[10],
+            "nearby_unsure_any": p[11],
+            "contact_high_risk_job": p[12],
+            "contact_unsure_any": p[13],
+            "floor_group": p[14],
+            "wall_group": p[15],
+            "interior_paint": p[16],
+            "water_source_group": p[17],
+        })
+    return rows

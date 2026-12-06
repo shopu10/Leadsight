@@ -1,14 +1,20 @@
 """LeadSight FastAPI backend serving multi-model inference, benchmarks, and Gemini assistant."""
 
 from contextlib import asynccontextmanager
+import csv
+import io
 import json
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from typing import Literal
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.schemas import (
+    BatchPredictRequest,
+    BatchPredictResponse,
     ChatRequest,
     ChatResponse,
     HealthResponse,
@@ -16,7 +22,7 @@ from api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
-from src.inference import list_models, load_bundle, predict_and_explain
+from src.inference import build_sample_survey_rows, list_models, load_bundle, predict_and_explain, predict_batch
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 CURVES_PATH = REPO_DIR / "docs" / "model_curves.json"
@@ -310,3 +316,65 @@ def chat_with_leadsight(req: ChatRequest):
             model_used=f"{model_name}_fallback",
             requires_urgent_checkup=urgent,
         )
+
+
+@app.get("/api/v1/batch-template", tags=["Batch Research"])
+def get_batch_template(format: Literal["csv", "json"] = Query("csv")):
+    rows = build_sample_survey_rows(app.state.bundle)
+    if format == "json":
+        return PlainTextResponse(
+            content=json.dumps(rows, indent=2),
+            media_type="application/json",
+            headers={"Content-Disposition": 'attachment; filename="leadsight_sample_survey_25.json"'},
+        )
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
+    writer.writeheader()
+    writer.writerows(rows)
+    return PlainTextResponse(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="leadsight_sample_survey_25.csv"'},
+    )
+
+
+@app.post("/api/v1/batch-predict", response_model=BatchPredictResponse, tags=["Batch Research"])
+def batch_predict_survey(req: BatchPredictRequest):
+    raw_rows: list[dict] = []
+    if req.records is not None:
+        raw_rows = req.records
+    elif req.content is not None and req.content.strip():
+        clean_text = req.content.lstrip("\ufeff").strip()
+        if req.format == "json":
+            try:
+                parsed = json.loads(clean_text)
+                if isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
+                    raw_rows = parsed["records"]
+                elif isinstance(parsed, list):
+                    raw_rows = parsed
+                else:
+                    raise HTTPException(status_code=422, detail="JSON upload must be an array of child objects.")
+            except HTTPException:
+                raise
+            except Exception as exc:
+                raise HTTPException(status_code=422, detail=f"Invalid JSON syntax: {exc}")
+        else:
+            reader = csv.DictReader(io.StringIO(clean_text))
+            if not reader.fieldnames:
+                raise HTTPException(status_code=422, detail="CSV file is missing a header row.")
+            raw_rows = [dict(r) for r in reader if any(str(v or "").strip() for v in r.values())]
+    else:
+        raise HTTPException(status_code=422, detail="Provide either a non-empty CSV/JSON file or a records array.")
+
+    if not raw_rows:
+        raise HTTPException(status_code=422, detail="No data rows found in uploaded survey file.")
+    if len(raw_rows) > 5000:
+        raise HTTPException(status_code=422, detail="Batch limit is 5,000 rows per upload.")
+
+    res = predict_batch(
+        raw_rows=raw_rows,
+        bundle=app.state.bundle,
+        model_id=req.model_id,
+        threshold=req.threshold,
+    )
+    return BatchPredictResponse(**res)

@@ -159,3 +159,42 @@ def test_insights_endpoint(client):
     assert len(body["domain_shares_all"]) == 4
     assert len(body["domain_shares_household"]) == 3
     assert len(body["risk_tiers"]) == 4
+
+
+def test_batch_template_and_csv_scoring(client):
+    r_csv = client.get("/api/v1/batch-template?format=csv")
+    assert r_csv.status_code == 200
+    assert "child_age_months" in r_csv.text
+
+    # Append 1 intentionally invalid row (age 99) to verify graceful partial-error isolation
+    lines = r_csv.text.strip().splitlines()
+    bad_row = lines[1].replace(",26,", ",99,", 1)
+    csv_with_error = "\n".join(lines + [bad_row])
+
+    r = client.post(
+        "/api/v1/batch-predict",
+        json={"format": "csv", "content": csv_with_error, "model_id": "logistic_regression", "threshold": 0.4},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_rows"] == 26
+    assert body["valid_rows"] == 25
+    assert body["invalid_rows"] == 1
+    assert len(body["results"]) == 25
+    assert len(body["errors"]) == 1
+    assert len(body["tier_counts"]) == 4
+    assert len(body["district_summary"]) >= 5
+
+
+def test_batch_json_scoring_with_hgb(client):
+    r_json = client.get("/api/v1/batch-template?format=json")
+    assert r_json.status_code == 200
+    r = client.post(
+        "/api/v1/batch-predict",
+        json={"format": "json", "content": r_json.text, "model_id": "hist_gradient_boosting", "threshold": 0.45},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["valid_rows"] == 25
+    assert body["invalid_rows"] == 0
+    assert body["model_id"] == "hist_gradient_boosting"

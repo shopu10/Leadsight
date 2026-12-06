@@ -131,3 +131,77 @@ class HealthResponse(BaseModel):
     curves_loaded: bool
     n_children: int
     roc_auc_weighted: float
+
+
+class BatchPredictRequest(BaseModel):
+    """Batch survey scoring request supporting raw CSV text, JSON text, or JSON record arrays."""
+
+    model_id: ModelId = Field("logistic_regression")
+    threshold: float = Field(0.40, ge=0.05, le=0.95)
+    format: Literal["csv", "json"] = Field("csv")
+    content: str | None = Field(None, description="Raw CSV or JSON file contents.")
+    records: list[dict] | None = Field(None, description="Direct list of survey record objects.")
+
+
+class BatchRowResult(BaseModel):
+    row_number: int
+    child_id: str
+    division_name: str
+    district_name: str
+    area_type: str
+    child_age_months: float
+    child_sex: str
+    probability: float
+    probability_pct: float
+    tier: Literal["Low", "Moderate", "High", "Very High"]
+    flagged: bool
+    top_driver: str
+    recommended_action: str
+
+
+class BatchRowError(BaseModel):
+    row_number: int
+    child_id: str
+    error: str
+
+
+class BatchTierCount(BaseModel):
+    tier: Literal["Low", "Moderate", "High", "Very High"]
+    count: int
+    pct: float
+
+
+class BatchDistrictSummary(BaseModel):
+    district_name: str
+    division_name: str
+    n: int
+    mean_risk_pct: float
+    high_very_high_count: int
+    flagged_count: int
+
+
+class BatchFactorPrevalence(BaseModel):
+    factor: str
+    exposed_count: int
+    exposed_pct: float
+
+
+class BatchPredictResponse(BaseModel):
+    model_id: ModelId
+    model_name: str
+    threshold: float
+    total_rows: int
+    valid_rows: int
+    invalid_rows: int
+    mean_probability_pct: float
+    median_probability_pct: float
+    national_weighted_avg_pct: float
+    flagged_count: int
+    flagged_pct: float
+    high_very_high_count: int
+    high_very_high_pct: float
+    tier_counts: list[BatchTierCount]
+    district_summary: list[BatchDistrictSummary]
+    factor_prevalence: list[BatchFactorPrevalence]
+    results: list[BatchRowResult]
+    errors: list[BatchRowError]
