@@ -648,7 +648,7 @@ export default function ParentScreener() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                    Estimated Risk (≥ 5 µg/dL)
+                    Estimated Risk (≥ 5 <span className="normal-case">µg/dL</span>)
                   </p>
                   <p className={`text-5xl font-bold tracking-tight mt-1 tabular-nums ${tierStyle.number}`}>
                     {result.probability_pct.toFixed(1)}%

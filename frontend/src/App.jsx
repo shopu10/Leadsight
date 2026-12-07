@@ -11,7 +11,9 @@ import {
   Database,
   Activity,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
+import CoverGate from "./components/CoverGate";
 import ParentScreener from "./components/ParentScreener";
 import BenchmarkDashboard from "./components/BenchmarkDashboard";
 import EpidemiologyInsights from "./components/EpidemiologyInsights";
@@ -29,6 +31,28 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("screener");
+  const [themeMode, setThemeMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem("leadsight_theme_mode");
+      return saved === "anatomical" ? "anatomical" : "clinical";
+    } catch {
+      return "clinical";
+    }
+  });
+  const [showCover, setShowCover] = useState(() => {
+    try {
+      return sessionStorage.getItem("leadsight_cover_seen") !== "true";
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeMode;
+    try {
+      localStorage.setItem("leadsight_theme_mode", themeMode);
+    } catch {}
+  }, [themeMode]);
 
   useEffect(() => {
     fetch("/health")
@@ -40,41 +64,131 @@ export default function App() {
       .catch((err) => setError(err.message));
   }, []);
 
+  const handleEnterDashboard = () => {
+    try {
+      sessionStorage.setItem("leadsight_cover_seen", "true");
+    } catch {}
+    setShowCover(false);
+  };
+
+  const handleReplayCover = () => {
+    try {
+      sessionStorage.removeItem("leadsight_cover_seen");
+    } catch {}
+    setShowCover(true);
+  };
+
+  const isAnat = themeMode === "anatomical";
+
   return (
-    <div className="min-h-screen institutional-canvas text-slate-900 flex flex-col">
-      {/* Executive Dark Institutional Top Bar */}
-      <header className="bg-[#0B1924] text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen institutional-canvas flex flex-col">
+      {showCover && <CoverGate health={health} onEnter={handleEnterDashboard} />}
+
+      {/* Executive Top Header (adapts cleanly between Clinical Navy & Anatomical Umber) */}
+      <header
+        className={`sticky top-0 z-30 shadow-sm border-b ${
+          isAnat
+            ? "bg-[#1F1A17] text-[#F5EDE2] border-[#382F29]"
+            : "bg-[#0B1924] text-white border-slate-800"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15">
+            <div
+              className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 ${
+                isAnat
+                  ? "bg-gradient-to-br from-[#8E282C] to-[#5E1A1D]"
+                  : "bg-gradient-to-br from-teal-500 to-teal-700"
+              }`}
+            >
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-bold tracking-tight text-white leading-none">
+                <h1 className="text-sm sm:text-base font-bold tracking-tight leading-none">
                   LeadSight Bangladesh
                 </h1>
-                <span className="hidden sm:inline-block text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                <span
+                  className={`hidden sm:inline-block text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                    isAnat
+                      ? "bg-[#D8C3AD]/15 text-[#E8D5C1] border-[#D8C3AD]/30"
+                      : "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                  }`}
+                >
                   MICS 2025
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className={`text-[11px] mt-0.5 ${isAnat ? "text-[#B6A696]" : "text-slate-400"}`}>
                 Pediatric Lead Exposure Risk Intelligence · Target ≥ 5 µg/dL
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-400/20 px-2.5 py-1 rounded-full">
-              <AlertTriangle className="w-3 h-3 shrink-0" />
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-400/20 px-2.5 py-1 rounded-full">
+              <AlertTriangle className="w-3 h-3 shrink-0 text-amber-300" />
               <span>Non-Diagnostic Screening Tool</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 tabular-nums">
+            {/* Clean 2-Mode Theme Switcher: Clinical | Anatomical */}
+            <div
+              className={`inline-flex items-center p-0.5 rounded-full border text-[11px] font-semibold ${
+                isAnat
+                  ? "bg-[#2C2521] border-[#453B34]"
+                  : "bg-white/8 border-white/15"
+              }`}
+              role="group"
+              aria-label="Dashboard Theme Mode"
+            >
+              <button
+                type="button"
+                onClick={() => setThemeMode("clinical")}
+                className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
+                  !isAnat
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-[#C5B6A6] hover:text-white"
+                }`}
+              >
+                Clinical
+              </button>
+              <button
+                type="button"
+                onClick={() => setThemeMode("anatomical")}
+                className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
+                  isAnat
+                    ? "bg-[#E6D5C1] text-[#211B17] shadow-xs"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                Anatomical
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleReplayCover}
+              title="Reopen presentation cover screen"
+              className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${
+                isAnat
+                  ? "bg-[#2C2521] hover:bg-[#3A312C] text-[#EDE2D4] border-[#453B34]"
+                  : "bg-white/8 hover:bg-white/15 text-slate-200 border-white/15"
+              }`}
+            >
+              <RotateCcw className={`w-3 h-3 ${isAnat ? "text-[#D9888B]" : "text-teal-300"}`} />
+              <span>Cover</span>
+            </button>
+
+            <div
+              className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border tabular-nums ${
+                isAnat
+                  ? "bg-[#28211D] border-[#3F352F]"
+                  : "bg-white/5 border-white/10"
+              }`}
+            >
               {health ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="font-mono text-[11px] text-slate-200">
+                  <span className="font-mono text-[11px] text-[#EDE2D4]">
                     n={health.n_children.toLocaleString()} · AUC {health.roc_auc_weighted}
                   </span>
                 </>
@@ -90,8 +204,14 @@ export default function App() {
           </div>
         </div>
 
-        {/* Anchored Clean Institutional Navigation Bar */}
-        <div className="bg-white border-b border-slate-200/90 text-slate-900">
+        {/* Navigation Rail */}
+        <div
+          className={`border-b ${
+            isAnat
+              ? "bg-[#EFE5D8] border-[#CBBBA5] text-[#211B17]"
+              : "bg-white border-slate-200/90 text-slate-900"
+          }`}
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
             {NAV_TABS.map(({ id, label, num, icon: Icon }) => {
               const active = activeTab === id;
@@ -101,15 +221,35 @@ export default function App() {
                   onClick={() => setActiveTab(id)}
                   className={`relative flex items-center gap-2 px-3.5 py-3 text-xs sm:text-[13px] font-semibold transition cursor-pointer whitespace-nowrap border-b-2 ${
                     active
-                      ? "border-teal-700 text-teal-800 bg-teal-50/40"
-                      : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50/70"
+                      ? isAnat
+                        ? "border-[#8E282C] text-[#6E1D20] bg-[#E5D7C6]/65"
+                        : "border-teal-700 text-teal-800 bg-teal-50/40"
+                      : isAnat
+                        ? "border-transparent text-[#6A5D52] hover:text-[#211B17] hover:bg-[#E7DAC9]/50"
+                        : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50/70"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${active ? "text-teal-700" : "text-slate-400"}`} />
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      active
+                        ? isAnat
+                          ? "text-[#8E282C]"
+                          : "text-teal-700"
+                        : isAnat
+                          ? "text-[#8D7E71]"
+                          : "text-slate-400"
+                    }`}
+                  />
                   <span>{label}</span>
                   <span
                     className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
-                      active ? "bg-teal-100/80 text-teal-800" : "bg-slate-100 text-slate-400"
+                      active
+                        ? isAnat
+                          ? "bg-[#8E282C]/15 text-[#751F23]"
+                          : "bg-teal-100/80 text-teal-800"
+                        : isAnat
+                          ? "bg-[#E2D4C2] text-[#7A6C60]"
+                          : "bg-slate-100 text-slate-400"
                     }`}
                   >
                     {num}
@@ -121,7 +261,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <main className="leadsight-main flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         {activeTab === "screener" && <ParentScreener />}
         {activeTab === "benchmarks" && <BenchmarkDashboard />}
         {activeTab === "insights" && <EpidemiologyInsights />}
@@ -152,8 +292,8 @@ export default function App() {
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-blue-700 bg-white p-5 shadow-sm space-y-2.5">
-                <div className="flex items-center gap-2 text-blue-900 font-bold text-sm">
+              <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-amber-700 bg-white p-5 shadow-sm space-y-2.5">
+                <div className="flex items-center gap-2 text-amber-800 font-bold text-sm">
                   <Activity className="w-4 h-4" /> Leakage &amp; Confounding Guards
                 </div>
                 <ul className="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pl-4">
@@ -164,7 +304,7 @@ export default function App() {
               </div>
 
               <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-rose-700 bg-white p-5 shadow-sm space-y-2.5">
-                <div className="flex items-center gap-2 text-rose-900 font-bold text-sm">
+                <div className="flex items-center gap-2 text-rose-800 font-bold text-sm">
                   <CheckCircle2 className="w-4 h-4" /> Scope &amp; Clinical Boundaries
                 </div>
                 <ul className="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pl-4">
@@ -178,10 +318,16 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/90 bg-white/80 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <footer
+        className={`border-t mt-8 ${
+          isAnat
+            ? "border-[#CBBBA5] bg-[#EFE5D8] text-[#66594E]"
+            : "border-slate-200/90 bg-white/80 text-slate-500"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span>
-            <strong>LeadSight Bangladesh</strong> · Statistical Risk Triage (MICS 2025, n = 10,622 · 15 Parent-Accessible Features)
+            <strong className={isAnat ? "text-[#211B17]" : "text-slate-700"}>LeadSight Bangladesh</strong> · Statistical Risk Triage (MICS 2025, n = 10,622 · 15 Parent-Accessible Features)
           </span>
           <span className="font-mono">
             Non-Diagnostic · Confirm elevated risk with clinical venous BLL testing

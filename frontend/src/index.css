@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
-  html {
+  html, body {
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color: #0f172a;
-    background-color: #f1f5f9;
+    background-color: #f3f6f9;
   }
 
   code, pre, .font-mono {
@@ -14,6 +14,9 @@
   }
 }
 
+/* =========================================================================
+   MODE 1: CLINICAL (Original Crisp Institutional White)
+   ========================================================================= */
 .institutional-canvas {
   background-color: #f3f6f9;
   background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
@@ -25,7 +28,7 @@ input[type="range"] {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #e2e8f0;
+  background: #cbd5e1;
 }
 
 input[type="range"]::-webkit-slider-thumb {
@@ -36,7 +39,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #0f766e;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
   cursor: pointer;
   transition: transform 0.12s ease;
 }
@@ -45,17 +48,332 @@ input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.12);
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* =========================================================================
+   MODE 2: ANATOMICAL (Sampled from Cover Brain: Bone-Parchment, Umber & Pb Crimson)
+   ========================================================================= */
+[data-theme="anatomical"] body,
+[data-theme="anatomical"] {
+  color: #211B17;
+  background-color: #DFD3C3;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+[data-theme="anatomical"] .institutional-canvas {
+  background-color: #DFD3C3;
+  background-image:
+    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(146, 43, 47, 0.075), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(33, 27, 23, 0.10), transparent 65%),
+    radial-gradient(rgba(33, 27, 23, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+
+/* Primary Cards -> Warm Lit Bone-Parchment (fixes all bg-white/* opacity variants) */
+[data-theme="anatomical"] .leadsight-main .bg-white,
+[data-theme="anatomical"] .leadsight-main .bg-white\/30,
+[data-theme="anatomical"] .leadsight-main .bg-white\/40,
+[data-theme="anatomical"] .leadsight-main .bg-white\/50,
+[data-theme="anatomical"] .leadsight-main .bg-white\/60,
+[data-theme="anatomical"] .leadsight-main .bg-white\/70,
+[data-theme="anatomical"] .leadsight-main .bg-white\/75,
+[data-theme="anatomical"] .leadsight-main .bg-white\/80,
+[data-theme="anatomical"] .leadsight-main .bg-white\/85,
+[data-theme="anatomical"] .leadsight-main .bg-white\/90,
+[data-theme="anatomical"] .leadsight-main .bg-white\/95 {
+  background-color: #F5EDE2;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+
+[data-theme="anatomical"] .leadsight-main .rounded-2xl.bg-white,
+[data-theme="anatomical"] .leadsight-main .rounded-xl.bg-white {
+  box-shadow:
+    0 12px 28px -20px rgba(33, 24, 18, 0.42),
+    0 1px 0 rgba(255, 250, 244, 0.75) inset;
 }
+
+/* Recessed Wells & Sulci Shading -> Warm Sandstone & Smoked Taupe */
+[data-theme="anatomical"] .leadsight-main .bg-slate-50,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/40,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/50,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/60,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/70,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/80,
+[data-theme="anatomical"] .leadsight-main .bg-slate-50\/90 {
+  background-color: #ECE1D3;
+}
+
+[data-theme="anatomical"] .leadsight-main .bg-slate-100,
+[data-theme="anatomical"] .leadsight-main .bg-slate-100\/70,
+[data-theme="anatomical"] .leadsight-main .bg-slate-100\/80 {
+  background-color: #E2D5C4;
+}
+
+[data-theme="anatomical"] .leadsight-main .bg-slate-200,
+[data-theme="anatomical"] .leadsight-main .bg-slate-200\/80 {
+  background-color: #D2C3AE;
+}
+
+/* Warm Ink-Taupe Borders */
+[data-theme="anatomical"] .leadsight-main .border-slate-100 {
+  border-color: #DFD2C1;
+}
+
+[data-theme="anatomical"] .leadsight-main .border-slate-200,
+[data-theme="anatomical"] .leadsight-main .border-slate-200\/70,
+[data-theme="anatomical"] .leadsight-main .border-slate-200\/80,
+[data-theme="anatomical"] .leadsight-main .border-slate-200\/90 {
+  border-color: #CBBBA5;
+}
+
+[data-theme="anatomical"] .leadsight-main .border-slate-300 {
+  border-color: #B8A58E;
+}
+
+[data-theme="anatomical"] .leadsight-main .divide-slate-100 > :not(:last-child),
+[data-theme="anatomical"] .leadsight-main .divide-slate-200 > :not(:last-child) {
+  border-color: #D7C8B5;
+}
+
+/* Charcoal-Umber Typography Hierarchy */
+[data-theme="anatomical"] .leadsight-main {
+  color: #211B17;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-950,
+[data-theme="anatomical"] .leadsight-main .text-slate-900 {
+  color: #211B17;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-800 {
+  color: #342B25;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-700 {
+  color: #493E36;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-600 {
+  color: #61554B;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-500 {
+  color: #786B60;
+}
+[data-theme="anatomical"] .leadsight-main .text-slate-400 {
+  color: #908276;
+}
+
+/* Protective / Clinical Accents -> Muted Verdigris-Slate (harmonizes with sepia & crimson) */
+[data-theme="anatomical"] .leadsight-main .bg-teal-50,
+[data-theme="anatomical"] .leadsight-main .bg-teal-50\/40,
+[data-theme="anatomical"] .leadsight-main .bg-teal-50\/50,
+[data-theme="anatomical"] .leadsight-main .bg-teal-50\/70 {
+  background-color: #E3EAE5;
+}
+[data-theme="anatomical"] .leadsight-main .bg-teal-100,
+[data-theme="anatomical"] .leadsight-main .bg-teal-100\/80 {
+  background-color: #D3DFD8;
+}
+[data-theme="anatomical"] .leadsight-main .border-teal-200,
+[data-theme="anatomical"] .leadsight-main .border-teal-300 {
+  border-color: #9FB8AE;
+}
+[data-theme="anatomical"] .leadsight-main .border-teal-500,
+[data-theme="anatomical"] .leadsight-main .border-teal-600,
+[data-theme="anatomical"] .leadsight-main .border-teal-700 {
+  border-color: #2D5F5A;
+}
+[data-theme="anatomical"] .leadsight-main .text-teal-600,
+[data-theme="anatomical"] .leadsight-main .text-teal-700,
+[data-theme="anatomical"] .leadsight-main .text-teal-800,
+[data-theme="anatomical"] .leadsight-main .text-teal-900 {
+  color: #25524E;
+}
+[data-theme="anatomical"] .leadsight-main .bg-teal-600,
+[data-theme="anatomical"] .leadsight-main .bg-teal-700 {
+  background-color: #2D5F5A;
+}
+
+/* Oxidized Pb Blood-Crimson (Risk Cards, High Exposure & Attribution Bars) */
+[data-theme="anatomical"] .leadsight-main .bg-rose-50,
+[data-theme="anatomical"] .leadsight-main .bg-rose-50\/60,
+[data-theme="anatomical"] .leadsight-main .bg-rose-50\/70,
+[data-theme="anatomical"] .leadsight-main .bg-rose-50\/80,
+[data-theme="anatomical"] .leadsight-main .bg-red-50 {
+  background-color: #EFE0DC;
+}
+[data-theme="anatomical"] .leadsight-main .bg-rose-100,
+[data-theme="anatomical"] .leadsight-main .bg-red-100 {
+  background-color: #E5CFC9;
+}
+[data-theme="anatomical"] .leadsight-main .border-rose-200,
+[data-theme="anatomical"] .leadsight-main .border-rose-300,
+[data-theme="anatomical"] .leadsight-main .border-red-200 {
+  border-color: #CAA49D;
+}
+[data-theme="anatomical"] .leadsight-main .text-rose-600,
+[data-theme="anatomical"] .leadsight-main .text-rose-700,
+[data-theme="anatomical"] .leadsight-main .text-rose-800,
+[data-theme="anatomical"] .leadsight-main .text-rose-900,
+[data-theme="anatomical"] .leadsight-main .text-rose-950,
+[data-theme="anatomical"] .leadsight-main .text-red-700 {
+  color: #8E282C;
+}
+[data-theme="anatomical"] .leadsight-main .bg-rose-600,
+[data-theme="anatomical"] .leadsight-main .bg-rose-700 {
+  background-color: #8E282C;
+}
+
+/* Raw Ochre / Amber (Moderate & Caution) */
+[data-theme="anatomical"] .leadsight-main .bg-amber-50,
+[data-theme="anatomical"] .leadsight-main .bg-amber-50\/70,
+[data-theme="anatomical"] .leadsight-main .bg-yellow-50 {
+  background-color: #F0E4CE;
+}
+[data-theme="anatomical"] .leadsight-main .border-amber-200,
+[data-theme="anatomical"] .leadsight-main .border-amber-300 {
+  border-color: #CFB68C;
+}
+[data-theme="anatomical"] .leadsight-main .text-amber-700,
+[data-theme="anatomical"] .leadsight-main .text-amber-800,
+[data-theme="anatomical"] .leadsight-main .text-amber-900,
+[data-theme="anatomical"] .leadsight-main .text-amber-950 {
+  color: #855218;
+}
+
+/* Slate-Pewter Badges (Non-Linear / Secondary Analytics) */
+[data-theme="anatomical"] .leadsight-main .bg-blue-50,
+[data-theme="anatomical"] .leadsight-main .bg-indigo-50 {
+  background-color: #E5DED4;
+}
+[data-theme="anatomical"] .leadsight-main .border-blue-200,
+[data-theme="anatomical"] .leadsight-main .border-indigo-200 {
+  border-color: #C4B7A6;
+}
+[data-theme="anatomical"] .leadsight-main .text-blue-700,
+[data-theme="anatomical"] .leadsight-main .text-blue-800,
+[data-theme="anatomical"] .leadsight-main .text-blue-900,
+[data-theme="anatomical"] .leadsight-main .text-indigo-700 {
+  color: #4A3E36;
+}
+
+/* Soft Warm Gradients */
+[data-theme="anatomical"] .leadsight-main .from-rose-50 { --tw-gradient-from: #EEDBD6; }
+[data-theme="anatomical"] .leadsight-main .from-amber-50 { --tw-gradient-from: #EFE2CA; }
+[data-theme="anatomical"] .leadsight-main .from-teal-50 { --tw-gradient-from: #E1E8E2; }
+[data-theme="anatomical"] .leadsight-main .from-emerald-50 { --tw-gradient-from: #E1E8E2; }
+[data-theme="anatomical"] .leadsight-main .from-slate-50 { --tw-gradient-from: #EFE6DA; }
+[data-theme="anatomical"] .leadsight-main .via-white { --tw-gradient-via: #F5EDE2; }
+[data-theme="anatomical"] .leadsight-main .to-white { --tw-gradient-to: #F5EDE2; }
+[data-theme="anatomical"] .leadsight-main .to-slate-50 { --tw-gradient-to: #ECE1D3; }
+
+/* Hover States */
+[data-theme="anatomical"] .leadsight-main .hover\:bg-white:hover { background-color: #FAF4EB; }
+[data-theme="anatomical"] .leadsight-main .hover\:bg-slate-50:hover,
+[data-theme="anatomical"] .leadsight-main .hover\:bg-slate-50\/70:hover { background-color: #E8DCCD; }
+[data-theme="anatomical"] .leadsight-main .hover\:bg-slate-100:hover { background-color: #DFD1BF; }
+
+/* Warm Archival Inputs & Sliders */
+[data-theme="anatomical"] .leadsight-main input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+[data-theme="anatomical"] .leadsight-main select,
+[data-theme="anatomical"] .leadsight-main textarea {
+  background-color: #FAF5EE;
+  border-color: #C3B29B;
+  color: #211B17;
+}
+
+[data-theme="anatomical"] .leadsight-main input:not([type="range"]):focus,
+[data-theme="anatomical"] .leadsight-main select:focus,
+[data-theme="anatomical"] .leadsight-main textarea:focus {
+  border-color: #8E282C;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(142, 40, 44, 0.16);
+}
+
+[data-theme="anatomical"] input[type="range"] {
+  background: #CBBAA4;
+}
+
+[data-theme="anatomical"] input[type="range"]::-webkit-slider-thumb {
+  background: #8E282C;
+  border: 2px solid #FAF5EE;
+}
+
+/* Warm SVG Chart & Map Canvas Alignment */
+[data-theme="anatomical"] .leadsight-main svg rect[fill="#ffffff" i],
+[data-theme="anatomical"] .leadsight-main svg rect[fill="#fff" i],
+[data-theme="anatomical"] .leadsight-main svg rect[fill="white" i],
+[data-theme="anatomical"] .leadsight-main svg rect[fill="#f8fafc" i],
+[data-theme="anatomical"] .leadsight-main svg rect[fill="#f1f5f9" i] {
+  fill: #FAF5EE;
+}
+
+[data-theme="anatomical"] .leadsight-main svg [stroke="#f1f5f9" i],
+[data-theme="anatomical"] .leadsight-main svg [stroke="#e2e8f0" i],
+[data-theme="anatomical"] .leadsight-main svg [stroke="#cbd5e1" i] {
+  stroke: #D6C7B3;
+}
+
+[data-theme="anatomical"] .leadsight-main svg text[fill="#0f172a" i],
+[data-theme="anatomical"] .leadsight-main svg text[fill="#1e293b" i] {
+  fill: #211B17;
+}
+
+[data-theme="anatomical"] .leadsight-main svg text[fill="#334155" i],
+[data-theme="anatomical"] .leadsight-main svg text[fill="#475569" i] {
+  fill: #4D423A;
+}
+
+[data-theme="anatomical"] .leadsight-main svg text[fill="#64748b" i],
+[data-theme="anatomical"] .leadsight-main svg text[fill="#94a3b8" i] {
+  fill: #786B60;
+}
+
+[data-theme="anatomical"] ::-webkit-scrollbar-thumb { background: #B8A58E; }
+[data-theme="anatomical"] ::-webkit-scrollbar-thumb:hover { background: #96816A; }
+
+/* === LEADSIGHT BRAIN PORTAL REVEAL === */
+@property --portal-r {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --portal-feather {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes brainPortalOpen {
+  0% { --portal-r: 0%; --portal-feather: 0%; opacity: 1; }
+  18% { --portal-r: 6%; --portal-feather: 14%; opacity: 1; }
+  84% { --portal-r: 105%; --portal-feather: 24%; opacity: 0.92; }
+  100% { --portal-r: 135%; --portal-feather: 26%; opacity: 0; }
+}
+
+@keyframes coverArtZoom {
+  0% { transform: scale(1); filter: brightness(1); }
+  100% { transform: scale(1.08); filter: brightness(1.06); }
+}
+
+@keyframes brainRingExpand {
+  0% { transform: translate(-50%, -50%) scale(0.12); opacity: 0.88; }
+  65% { opacity: 0.38; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+
+.cover-portal-opening {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--portal-x, 50%) var(--portal-y, 46%),
+    transparent var(--portal-r),
+    black calc(var(--portal-r) + var(--portal-feather))
+  );
+  mask-image: radial-gradient(
+    circle at var(--portal-x, 50%) var(--portal-y, 46%),
+    transparent var(--portal-r),
+    black calc(var(--portal-r) + var(--portal-feather))
+  );
+  animation: brainPortalOpen 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.cover-art-zooming { animation: coverArtZoom 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.brain-ring-expanding { animation: brainRingExpand 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
