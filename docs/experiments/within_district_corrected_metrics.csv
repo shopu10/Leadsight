@@ -1,0 +1,5 @@
+Model,Within_District_AUC_Unweighted,Within_District_AUC_Weighted,District_Fold_Groups,Districts_Evaluated
+A_District_Only,0.5,0.5,323,67
+B_Geographic_All,0.520724177971622,0.5209985528734874,323,67
+C_Non_Geographic,0.5593899572346994,0.5853916796382899,323,67
+D_Combined_All,0.5689909088334419,0.5951536083678897,323,67

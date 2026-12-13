@@ -1,0 +1,79 @@
+{
+  "project": "LeadSight Bangladesh",
+  "version": "1.0",
+  "updated": "2026-12-13",
+  "cohort": {
+    "survey": "Bangladesh MICS7 2025",
+    "children": 10622,
+    "districts": 67,
+    "psus": 2985,
+    "target": "Elevated_Lead",
+    "target_definition": "BLL >= 5 ug/dL",
+    "weighted_prevalence_pct": 38.5147
+  },
+  "validation": {
+    "method": "StratifiedGroupKFold",
+    "folds": 5,
+    "group_column": "PSU",
+    "survey_weight_column": "chblweight",
+    "random_state": 42,
+    "model": "L2 Logistic Regression",
+    "regularization_C": 0.25
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Household information provides within-district discrimination",
+      "status": "validated_initial",
+      "experiment": "Within-district feature ablation",
+      "metrics": {
+        "district_only_auc_weighted": 0.5000,
+        "geographic_auc_weighted": 0.5210,
+        "household_auc_weighted": 0.5854,
+        "combined_auc_weighted": 0.5952,
+        "combined_auc_unweighted": 0.5690,
+        "household_auc_unweighted": 0.5594,
+        "district_fold_groups": 323,
+        "districts_evaluated": 67
+      },
+      "interpretation": "Household and behavioral characteristics provide discriminatory information among children from the same district. Combining geographic and household features produces the highest within-district discrimination.",
+      "limitation": "Within-district discrimination remains modest. This does not establish clinical screening accuracy."
+    },
+    {
+      "id": "F-02",
+      "title": "Geographic and household information provide complementary predictive signals",
+      "status": "validated_initial",
+      "experiment": "National feature ablation",
+      "metrics": {
+        "district_only_auc_weighted": 0.7434,
+        "geographic_auc_weighted": 0.7447,
+        "household_auc_weighted": 0.6892,
+        "combined_auc_weighted": 0.7576,
+        "combined_pr_auc_weighted": 0.6930,
+        "combined_brier_weighted": 0.1873
+      },
+      "interpretation": "The household-only model has independent national predictive signal. Combining household and geographic information achieves the best discrimination among the four tested configurations.",
+      "limitation": "The improvement does not establish causation or deployment readiness."
+    }
+  ],
+  "source_files": [
+    "docs/experiments/feature_ablation_metrics.csv",
+    "docs/experiments/feature_ablation_oof_predictions.csv",
+    "docs/experiments/within_district_corrected_metrics.csv",
+    "docs/experiments/within_district_fold_details.csv"
+  ],
+  "future_investigations": [
+    "Urban versus rural household risk patterns",
+    "Geographic interaction analysis",
+    "District-held-out validation",
+    "Feature ablation and permutation importance",
+    "Risk profile discovery",
+    "Uncertainty intervals using PSU-aware resampling"
+  ],
+  "global_limitations": [
+    "Cross-sectional observational survey",
+    "Predictive associations are not causal effects",
+    "PSU-grouped validation does not establish generalization to unseen districts",
+    "Questionnaire screening cannot replace venous blood lead testing"
+  ]
+}
