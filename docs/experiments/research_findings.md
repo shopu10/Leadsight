@@ -168,3 +168,73 @@ of the three additional city-corporation geographic units.
 Full results: urban_rural_interactions_report.md
 
 <!-- END F-04 -->
+
+## F-05 — Household Wealth Inequality and Urban-Rural Differences
+
+**Date:** 13 December 2026  
+**Status:** Exploratory finding archived; not a publication.
+
+### Research question
+
+Does the association between household wealth and elevated childhood blood lead status differ between urban and rural populations?
+
+### Cohort and method
+
+The analysis used 10,622 children aged 12–59 months from the Bangladesh MICS7 child blood-lead cohort. The outcome was elevated blood lead status (BLL ≥ 5 µg/dL). Survey-weighted estimates and regression models accounted for the child blood-lead sample weight (`chblweight`), PSU (`PSU`) and strata (`stratum`).
+
+The primary interaction analysis included 10,308 children in 64 matched geographic districts. The all-67-geographic-unit analysis was treated as a sensitivity analysis. Models adjusted for district, residential area, child age and sex.
+
+### National weighted prevalence
+
+| Wealth quintile | Weighted prevalence | 95% CI |
+|---|---:|---:|
+| Poorest | 30.24% | 27.91–32.56 |
+| Second | 30.55% | 28.10–32.99 |
+| Middle | 36.72% | 34.03–39.41 |
+| Fourth | 47.30% | 44.36–50.24 |
+| Richest | 51.88% | 48.51–55.24 |
+
+The crude national pattern increased across wealth quintiles. However, after district and demographic adjustment, the richest-versus-poorest OR was 0.790 (95% CI 0.631–0.989; p = 0.039), while the adjusted ordinal trend was not significant (OR per quintile 0.965; 95% CI 0.919–1.013; p = 0.155). The crude gradient therefore should not be interpreted as an independent or monotonic wealth effect.
+
+### Main finding: wealth-by-residential-area interaction
+
+| Analysis | N | F statistic | Interaction p-value |
+|---|---:|---:|---:|
+| Matched 64 districts — primary | 10,308 | 3.256 | **0.01129** |
+| All 67 geographic units — sensitivity | 10,622 | 6.011 | **0.0000817** |
+
+The interaction was statistically significant in both analyses.
+
+The clearest contrast was the fourth wealth quintile compared with the poorest:
+
+| Analysis | Rural OR | Urban OR | Ratio of ORs |
+|---|---:|---:|---:|
+| Matched 64 districts | 0.776 (0.629–0.958) | 1.686 (1.094–2.596) | **2.171 (1.343–3.510)** |
+| All 67 units | 0.776 (0.629–0.958) | 1.972 (1.288–3.020) | **2.541 (1.580–4.087)** |
+
+The ratio of odds ratios measures how the wealth association differs between urban and rural areas; it is not a prevalence ratio.
+
+After Benjamini–Hochberg correction across the four wealth interaction contrasts separately within each analysis, the fourth-quintile interaction remained significant in both the primary matched-district analysis (adjusted p = 0.00628) and the all-67 sensitivity analysis (adjusted p = 0.000485). The second-quintile interaction also remained significant in both analyses (adjusted p = 0.03126 and 0.01999, respectively).
+
+### Interpretation
+
+A single national wealth gradient does not adequately describe the observed pattern. The wealth association differs by residential context, with the fourth-versus-poorest contrast showing the strongest and most consistent interaction. This supports analyzing household socioeconomic position jointly with urban-rural context.
+
+### Limitations
+
+This is observational cross-sectional evidence and does not establish causation. The wealth index measures relative household asset-based economic position, not income. Odds ratios are not prevalence ratios. The environmental mechanisms behind the observed interaction remain untested. Urban and rural local wealth quintiles are relative to their respective populations and should not be compared directly.
+
+### Reproducibility files
+
+- `src/experiment_wealth_inequality.R`
+- `wealth_national_prevalence.csv`
+- `wealth_urban_rural_prevalence.csv`
+- `wealth_local_quintile_sensitivity.csv`
+- `wealth_regression_results.csv`
+- `wealth_trend_results.csv`
+- `wealth_interaction_results.csv`
+- `wealth_continuous_bll_sensitivity.csv`
+- `wealth_area_simple_effects.csv`
+- `wealth_model_diagnostics.txt`
+
+**Research status:** Archived for future LeadSight dashboard and research use. No paper or publication is being prepared at this stage.

@@ -1,0 +1,25 @@
+"Model","Area","Wealth_Contrast","Effect_Type","OR","CI_Lower","CI_Upper","P_Value"
+"Matched 64 districts","Rural","Second vs Poorest","Within-area wealth OR",0.845691657047195,0.709006961461981,1.00872687811766,0.0624024749721727
+"Matched 64 districts","Urban","Second vs Poorest","Within-area wealth OR",1.55754501962406,0.981348154849649,2.47205487284723,0.0600899959553398
+"Matched 64 districts","Urban relative to Rural","Second vs Poorest","Ratio of wealth ORs",1.84174102540205,1.1226262817884,3.02149527378367,0.0156286817535783
+"Matched 64 districts","Rural","Middle vs Poorest","Within-area wealth OR",0.947356937083982,0.785499516600501,1.14256615984348,0.571448000258588
+"Matched 64 districts","Urban","Middle vs Poorest","Within-area wealth OR",1.44764777400243,0.936350907256857,2.23813963475907,0.0960532993243525
+"Matched 64 districts","Urban relative to Rural","Middle vs Poorest","Ratio of wealth ORs",1.52809117380654,0.950919399204178,2.45558418244454,0.0797484946078895
+"Matched 64 districts","Rural","Fourth vs Poorest","Within-area wealth OR",0.776386091063998,0.628993766273682,0.958316909829852,0.0184747125559363
+"Matched 64 districts","Urban","Fourth vs Poorest","Within-area wealth OR",1.68561499606418,1.09444316955519,2.59611279415376,0.0178304752005833
+"Matched 64 districts","Urban relative to Rural","Fourth vs Poorest","Ratio of wealth ORs",2.17110406209638,1.34298514988296,3.50986222659439,0.00157005150893445
+"Matched 64 districts","Rural","Richest vs Poorest","Within-area wealth OR",0.913023129722048,0.693894126482809,1.20135219998594,0.515656557247748
+"Matched 64 districts","Urban","Richest vs Poorest","Within-area wealth OR",1.15525709305438,0.750176978340435,1.77907212509366,0.512244701950031
+"Matched 64 districts","Urban relative to Rural","Richest vs Poorest","Ratio of wealth ORs",1.26530977742708,0.76680917664336,2.08788428936237,0.35697326332725
+"All 67 geographic units","Rural","Second vs Poorest","Within-area wealth OR",0.845751524924881,0.70899204798376,1.0088909233142,0.0626500595833245
+"All 67 geographic units","Urban","Second vs Poorest","Within-area wealth OR",1.61763070750222,1.0211733090963,2.56247307146114,0.0404455695346962
+"All 67 geographic units","Urban relative to Rural","Second vs Poorest","Ratio of wealth ORs",1.91265479260696,1.16790210753797,3.13232447486054,0.00999482158387382
+"All 67 geographic units","Rural","Middle vs Poorest","Within-area wealth OR",0.947178028589769,0.785477758824244,1.14216629021566,0.569778444115781
+"All 67 geographic units","Urban","Middle vs Poorest","Within-area wealth OR",1.51149716679426,0.984269585222152,2.32113611913694,0.0590843141614972
+"All 67 geographic units","Urban relative to Rural","Middle vs Poorest","Ratio of wealth ORs",1.59578993723565,0.999147878323978,2.54871734107496,0.0504182919951499
+"All 67 geographic units","Rural","Fourth vs Poorest","Within-area wealth OR",0.776052599881228,0.628674951356789,0.957979376278055,0.0183189003235513
+"All 67 geographic units","Urban","Fourth vs Poorest","Within-area wealth OR",1.97217397407499,1.28807036904501,3.01961001315669,0.00179012244382402
+"All 67 geographic units","Urban relative to Rural","Fourth vs Poorest","Ratio of wealth ORs",2.54128904970723,1.58015888971987,4.08702572644882,0.000121313428279021
+"All 67 geographic units","Rural","Richest vs Poorest","Within-area wealth OR",0.911822577528949,0.69307240589112,1.19961551754832,0.509407646525324
+"All 67 geographic units","Urban","Richest vs Poorest","Within-area wealth OR",0.989923572011833,0.646408385560506,1.51599004640843,0.962840018572509
+"All 67 geographic units","Urban relative to Rural","Richest vs Poorest","Ratio of wealth ORs",1.08565371861546,0.661125801180309,1.78278323828738,0.745286824630669

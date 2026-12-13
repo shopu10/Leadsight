@@ -1031,6 +1031,321 @@
         "urban_rural_interactions_report.md",
         "experiment_urban_rural_interactions.R"
       ]
+    },
+    {
+      "id": "F-05",
+      "title": "Household Wealth Inequality and Urban-Rural Differences in Childhood Lead Exposure",
+      "date": "2026-12-13",
+      "status": "exploratory_archived",
+      "research_domain": "socioeconomic_inequality",
+      "cohort": {
+        "total_children": 10622,
+        "matched_64_districts": 10308,
+        "geographic_units": 67,
+        "psus": 2985,
+        "strata": 131
+      },
+      "outcome": {
+        "variable": "Elevated_Lead",
+        "definition": "C_Lead >= 5 µg/dL",
+        "interpretation": "Elevated blood lead status; not a clinical diagnosis."
+      },
+      "wealth_measure": {
+        "primary_variable": "windex5",
+        "categories": {
+          "1": "Poorest",
+          "2": "Second",
+          "3": "Middle",
+          "4": "Fourth",
+          "5": "Richest"
+        },
+        "description": "National household asset-based wealth quintile.",
+        "production_model": "Excluded from production predictors; analyzed separately for explanatory epidemiological research."
+      },
+      "survey_design": {
+        "weight": "chblweight",
+        "psu": "PSU",
+        "strata": "stratum",
+        "method": "R survey package; svydesign with PSU, strata, and survey weights."
+      },
+      "adjustment_variables": [
+        "District fixed effects",
+        "Residential area (HH6)",
+        "Child age in months (CAGE)",
+        "Child sex (HL4)"
+      ],
+      "national_weighted_prevalence": [
+        {
+          "wealth": "Poorest",
+          "n": 2823,
+          "positive": 766,
+          "unweighted_pct": 27.13425,
+          "weighted_pct": 30.23506,
+          "ci_lower": 27.90633,
+          "ci_upper": 32.56378
+        },
+        {
+          "wealth": "Second",
+          "n": 2506,
+          "positive": 688,
+          "unweighted_pct": 27.45411,
+          "weighted_pct": 30.54858,
+          "ci_lower": 28.10453,
+          "ci_upper": 32.99263
+        },
+        {
+          "wealth": "Middle",
+          "n": 2144,
+          "positive": 663,
+          "unweighted_pct": 30.92351,
+          "weighted_pct": 36.71717,
+          "ci_lower": 34.02801,
+          "ci_upper": 39.40632
+        },
+        {
+          "wealth": "Fourth",
+          "n": 1860,
+          "positive": 693,
+          "unweighted_pct": 37.25806,
+          "weighted_pct": 47.29993,
+          "ci_lower": 44.36071,
+          "ci_upper": 50.23915
+        },
+        {
+          "wealth": "Richest",
+          "n": 1289,
+          "positive": 557,
+          "unweighted_pct": 43.21179,
+          "weighted_pct": 51.87642,
+          "ci_lower": 48.50995,
+          "ci_upper": 55.2429
+        }
+      ],
+      "urban_rural_weighted_prevalence": {
+        "Urban": [
+          {
+            "wealth": "Poorest",
+            "weighted_pct": 26.88444,
+            "ci_lower": 20.70697,
+            "ci_upper": 33.06192
+          },
+          {
+            "wealth": "Second",
+            "weighted_pct": 38.64699,
+            "ci_lower": 32.13871,
+            "ci_upper": 45.15527
+          },
+          {
+            "wealth": "Middle",
+            "weighted_pct": 44.11832,
+            "ci_lower": 37.89994,
+            "ci_upper": 50.3367
+          },
+          {
+            "wealth": "Fourth",
+            "weighted_pct": 63.58145,
+            "ci_lower": 58.86594,
+            "ci_upper": 68.29697
+          },
+          {
+            "wealth": "Richest",
+            "weighted_pct": 54.83531,
+            "ci_lower": 50.4379,
+            "ci_upper": 59.23272
+          }
+        ],
+        "Rural": [
+          {
+            "wealth": "Poorest",
+            "weighted_pct": 30.87042,
+            "ci_lower": 28.37665,
+            "ci_upper": 33.36419
+          },
+          {
+            "wealth": "Second",
+            "weighted_pct": 28.8205,
+            "ci_lower": 26.22336,
+            "ci_upper": 31.41764
+          },
+          {
+            "wealth": "Middle",
+            "weighted_pct": 34.4246,
+            "ci_lower": 31.50245,
+            "ci_upper": 37.34676
+          },
+          {
+            "wealth": "Fourth",
+            "weighted_pct": 36.78257,
+            "ci_lower": 33.32057,
+            "ci_upper": 40.24457
+          },
+          {
+            "wealth": "Richest",
+            "weighted_pct": 47.83609,
+            "ci_lower": 42.57821,
+            "ci_upper": 53.09397
+          }
+        ]
+      },
+      "district_adjusted_wealth_odds_ratios": [
+        {
+          "contrast": "Second vs Poorest",
+          "or": 0.9452,
+          "ci_lower": 0.80019,
+          "ci_upper": 1.11649,
+          "p": 0.507026
+        },
+        {
+          "contrast": "Middle vs Poorest",
+          "or": 1.02082,
+          "ci_lower": 0.85893,
+          "ci_upper": 1.21323,
+          "p": 0.814977
+        },
+        {
+          "contrast": "Fourth vs Poorest",
+          "or": 0.98971,
+          "ci_lower": 0.82398,
+          "ci_upper": 1.18878,
+          "p": 0.911895
+        },
+        {
+          "contrast": "Richest vs Poorest",
+          "or": 0.78986,
+          "ci_lower": 0.63105,
+          "ci_upper": 0.98864,
+          "p": 0.039433
+        }
+      ],
+      "adjusted_ordinal_trend": {
+        "or_per_quintile": 0.96524,
+        "ci_lower": 0.9193,
+        "ci_upper": 1.01348,
+        "p": 0.15505,
+        "interpretation": "No statistically significant monotonic wealth trend after adjustment."
+      },
+      "wealth_area_interaction": {
+        "primary_matched_64": {
+          "n": 10308,
+          "f_statistic": 3.25599,
+          "numerator_df": 4,
+          "denominator_df": 2664,
+          "p": 0.01129
+        },
+        "sensitivity_all_67": {
+          "n": 10622,
+          "f_statistic": 6.0114,
+          "numerator_df": 4,
+          "denominator_df": 2777,
+          "p": 8.17123e-05
+        },
+        "pairwise_interaction_contrasts": {
+          "description": "Ratio of urban to rural wealth odds ratios; Benjamini-Hochberg correction applied across four wealth contrasts separately within each model.",
+          "matched_64": [
+            {
+              "wealth": "Second",
+              "ratio_or": 1.84174,
+              "ci_lower": 1.12263,
+              "ci_upper": 3.0215,
+              "raw_p": 0.015629,
+              "bh_adjusted_p": 0.031257
+            },
+            {
+              "wealth": "Middle",
+              "ratio_or": 1.52809,
+              "ci_lower": 0.95092,
+              "ci_upper": 2.45558,
+              "raw_p": 0.079748,
+              "bh_adjusted_p": 0.106331
+            },
+            {
+              "wealth": "Fourth",
+              "ratio_or": 2.1711,
+              "ci_lower": 1.34299,
+              "ci_upper": 3.50986,
+              "raw_p": 0.00157,
+              "bh_adjusted_p": 0.00628
+            },
+            {
+              "wealth": "Richest",
+              "ratio_or": 1.26531,
+              "ci_lower": 0.76681,
+              "ci_upper": 2.08788,
+              "raw_p": 0.356973,
+              "bh_adjusted_p": 0.356973
+            }
+          ],
+          "all_67": [
+            {
+              "wealth": "Second",
+              "ratio_or": 1.91265,
+              "ci_lower": 1.1679,
+              "ci_upper": 3.13232,
+              "raw_p": 0.009995,
+              "bh_adjusted_p": 0.01999
+            },
+            {
+              "wealth": "Middle",
+              "ratio_or": 1.59579,
+              "ci_lower": 0.99915,
+              "ci_upper": 2.54872,
+              "raw_p": 0.050418,
+              "bh_adjusted_p": 0.067224
+            },
+            {
+              "wealth": "Fourth",
+              "ratio_or": 2.54129,
+              "ci_lower": 1.58016,
+              "ci_upper": 4.08703,
+              "raw_p": 0.000121,
+              "bh_adjusted_p": 0.000485
+            },
+            {
+              "wealth": "Richest",
+              "ratio_or": 1.08565,
+              "ci_lower": 0.66113,
+              "ci_upper": 1.78278,
+              "raw_p": 0.745287,
+              "bh_adjusted_p": 0.745287
+            }
+          ]
+        }
+      },
+      "continuous_bll_sensitivity": {
+        "outcome": "log1p(C_Lead)",
+        "richest_vs_poorest_coefficient": -0.059411,
+        "standard_error": 0.019135,
+        "p": 0.001923,
+        "interpretation": "The richest group had a lower adjusted log(1 + BLL) estimate; this is not a direct estimate of elevated-lead probability."
+      },
+      "interpretation": [
+        "Crude national weighted prevalence increased from 30.24% in the poorest quintile to 51.88% in the richest.",
+        "The crude wealth gradient attenuated after district and demographic adjustment; the adjusted ordinal trend was not statistically significant.",
+        "The wealth-by-residential-area interaction was statistically significant in both the matched-district primary analysis and the all-geographic-units sensitivity analysis.",
+        "The fourth wealth quintile showed the strongest and most consistent urban-rural difference in wealth associations.",
+        "The results support examining socioeconomic position jointly with residential context rather than relying only on a national wealth gradient."
+      ],
+      "limitations": [
+        "Observational cross-sectional analysis; associations do not establish causation.",
+        "The wealth index measures relative household asset-based economic position, not income.",
+        "Odds ratios are not prevalence ratios or direct changes in prevalence.",
+        "The individual urban/rural estimates should be interpreted with their confidence intervals and multiple-comparison context.",
+        "The matched 64-district analysis is primary; the all-67 analysis is a sensitivity analysis.",
+        "Urban/rural local wealth quintiles are relative to their own residential populations and should not be directly compared across areas.",
+        "Environmental mechanisms behind the observed interaction have not yet been established."
+      ],
+      "source_artifacts": [
+        "src/experiment_wealth_inequality.R",
+        "docs/experiments/wealth_national_prevalence.csv",
+        "docs/experiments/wealth_urban_rural_prevalence.csv",
+        "docs/experiments/wealth_local_quintile_sensitivity.csv",
+        "docs/experiments/wealth_regression_results.csv",
+        "docs/experiments/wealth_trend_results.csv",
+        "docs/experiments/wealth_interaction_results.csv",
+        "docs/experiments/wealth_continuous_bll_sensitivity.csv",
+        "docs/experiments/wealth_area_simple_effects.csv",
+        "docs/experiments/wealth_model_diagnostics.txt"
+      ]
     }
   ],
   "source_files": [

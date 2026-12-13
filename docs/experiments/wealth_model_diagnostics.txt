@@ -1,0 +1,388 @@
+
+Call:
+svyglm(formula = Elevated_Lead ~ wealth_factor, design = design, 
+    family = quasibinomial())
+
+Survey design:
+svydesign(ids = ~PSU, strata = ~stratum, weights = ~chblweight, 
+    data = df, nest = TRUE)
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          -0.83613    0.05633 -14.844  < 2e-16 ***
+wealth_factorSecond   0.01482    0.07938   0.187 0.851915    
+wealth_factorMiddle   0.29176    0.07851   3.716 0.000206 ***
+wealth_factorFourth   0.72802    0.08179   8.901  < 2e-16 ***
+wealth_factorRichest  0.91122    0.08872  10.270  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for quasibinomial family taken to be 1.000094)
+
+Number of Fisher Scoring iterations: 4
+
+
+Call:
+svyglm(formula = adjusted_formula, design = design, family = quasibinomial())
+
+Survey design:
+svydesign(ids = ~PSU, strata = ~stratum, weights = ~chblweight, 
+    data = df, nest = TRUE)
+
+Coefficients:
+                      Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          -0.971367   0.201183  -4.828 1.45e-06 ***
+wealth_factorSecond  -0.056362   0.084939  -0.664 0.507026    
+wealth_factorMiddle   0.020610   0.088063   0.234 0.814977    
+wealth_factorFourth  -0.010343   0.093465  -0.111 0.911895    
+wealth_factorRichest -0.235900   0.114481  -2.061 0.039433 *  
+district_factor3      0.394622   0.260588   1.514 0.130051    
+district_factor4      0.577315   0.260608   2.215 0.026823 *  
+district_factor6      0.864607   0.285997   3.023 0.002525 ** 
+district_factor9      0.334014   0.257641   1.296 0.194934    
+district_factor10     0.352181   0.317133   1.111 0.266873    
+district_factor12     1.376881   0.265129   5.193 2.22e-07 ***
+district_factor13     1.506239   0.261263   5.765 9.05e-09 ***
+district_factor15     1.174216   0.271415   4.326 1.57e-05 ***
+district_factor16     1.289889   0.315336   4.091 4.43e-05 ***
+district_factor18    -1.272476   0.317686  -4.005 6.35e-05 ***
+district_factor19     1.165726   0.275437   4.232 2.39e-05 ***
+district_factor20     3.434988   0.548925   6.258 4.51e-10 ***
+district_factor22     0.456074   0.237827   1.918 0.055255 .  
+district_factor25     3.657641   0.394130   9.280  < 2e-16 ***
+district_factor26     3.535127   0.457927   7.720 1.61e-14 ***
+district_factor27    -0.265769   0.296005  -0.898 0.369343    
+district_factor29     0.820869   0.278035   2.952 0.003180 ** 
+district_factor30     0.382335   0.262939   1.454 0.146036    
+district_factor32     0.004329   0.258052   0.017 0.986617    
+district_factor33     1.907058   0.258429   7.379 2.09e-13 ***
+district_factor35     0.291040   0.282841   1.029 0.303575    
+district_factor36     1.295446   0.236020   5.489 4.41e-08 ***
+district_factor38     0.357555   0.255431   1.400 0.161681    
+district_factor39    -0.255257   0.295542  -0.864 0.387832    
+district_factor41    -0.678940   0.341617  -1.987 0.046972 *  
+district_factor42    -0.178197   0.260202  -0.685 0.493503    
+district_factor44    -0.077184   0.291590  -0.265 0.791259    
+district_factor46     0.921638   0.274398   3.359 0.000793 ***
+district_factor47     0.739364   0.263086   2.810 0.004983 ** 
+district_factor48     1.443318   0.292516   4.934 8.52e-07 ***
+district_factor49     0.186210   0.254711   0.731 0.464802    
+district_factor50    -1.457540   0.364737  -3.996 6.61e-05 ***
+district_factor51     0.665450   0.236841   2.810 0.004994 ** 
+district_factor52    -0.213694   0.264925  -0.807 0.419953    
+district_factor54     1.028846   0.311675   3.301 0.000975 ***
+district_factor55    -0.811679   0.292773  -2.772 0.005602 ** 
+district_factor56     1.216952   0.343761   3.540 0.000407 ***
+district_factor57    -1.334018   0.375510  -3.553 0.000388 ***
+district_factor58     1.275070   0.283735   4.494 7.28e-06 ***
+district_factor59     1.992199   0.368137   5.412 6.78e-08 ***
+district_factor61     0.855670   0.277641   3.082 0.002077 ** 
+district_factor64    -0.490733   0.314644  -1.560 0.118958    
+district_factor65    -0.043112   0.265369  -0.162 0.870954    
+district_factor67     4.129896   0.451260   9.152  < 2e-16 ***
+district_factor68     1.871718   0.281535   6.648 3.56e-11 ***
+district_factor69    -1.615200   0.415154  -3.891 0.000102 ***
+district_factor70    -1.170705   0.308796  -3.791 0.000153 ***
+district_factor72     0.575231   0.270394   2.127 0.033476 *  
+district_factor73     0.208029   0.279797   0.743 0.457243    
+district_factor75     0.785055   0.241647   3.249 0.001173 ** 
+district_factor76    -0.351736   0.270074  -1.302 0.192899    
+district_factor77    -0.774353   0.325318  -2.380 0.017366 *  
+district_factor78     0.045166   0.239517   0.189 0.850443    
+district_factor79     0.162883   0.278572   0.585 0.558793    
+district_factor81    -1.170331   0.355011  -3.297 0.000991 ***
+district_factor82     0.098677   0.295007   0.334 0.738035    
+district_factor84     0.709171   0.294123   2.411 0.015967 *  
+district_factor85    -0.001892   0.262311  -0.007 0.994245    
+district_factor86     1.172638   0.282570   4.150 3.43e-05 ***
+district_factor87     0.149312   0.296685   0.503 0.614815    
+district_factor88    -0.186034   0.355950  -0.523 0.601266    
+district_factor89    -0.109239   0.291354  -0.375 0.707738    
+district_factor90     1.374288   0.225948   6.082 1.35e-09 ***
+district_factor91     1.082077   0.291174   3.716 0.000206 ***
+district_factor93     1.171123   0.309299   3.786 0.000156 ***
+district_factor94    -0.438424   0.339578  -1.291 0.196782    
+area_typeUrban        0.275035   0.088951   3.092 0.002008 ** 
+age_adjust           -0.006947   0.002111  -3.291 0.001012 ** 
+sex_adjust2          -0.260282   0.057412  -4.534 6.05e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for quasibinomial family taken to be 0.9997512)
+
+Number of Fisher Scoring iterations: 5
+
+
+Call:
+svyglm(formula = trend_formula, design = design, family = quasibinomial())
+
+Survey design:
+svydesign(ids = ~PSU, strata = ~stratum, weights = ~chblweight, 
+    data = df, nest = TRUE)
+
+Coefficients:
+                   Estimate Std. Error t value Pr(>|t|)    
+(Intercept)       -0.913802   0.203368  -4.493 7.30e-06 ***
+wealth_rank       -0.035375   0.024871  -1.422 0.155048    
+district_factor3   0.397932   0.260914   1.525 0.127336    
+district_factor4   0.566809   0.261992   2.163 0.030591 *  
+district_factor6   0.863886   0.286625   3.014 0.002602 ** 
+district_factor9   0.325936   0.258866   1.259 0.208102    
+district_factor10  0.359417   0.317344   1.133 0.257489    
+district_factor12  1.387710   0.267276   5.192 2.23e-07 ***
+district_factor13  1.521221   0.262378   5.798 7.47e-09 ***
+district_factor15  1.171564   0.271133   4.321 1.61e-05 ***
+district_factor16  1.266275   0.317231   3.992 6.73e-05 ***
+district_factor18 -1.243323   0.318598  -3.902 9.75e-05 ***
+district_factor19  1.167665   0.275385   4.240 2.31e-05 ***
+district_factor20  3.395792   0.552690   6.144 9.19e-10 ***
+district_factor22  0.461139   0.238941   1.930 0.053717 .  
+district_factor25  3.642956   0.397170   9.172  < 2e-16 ***
+district_factor26  3.523981   0.452563   7.787 9.63e-15 ***
+district_factor27 -0.268540   0.296981  -0.904 0.365951    
+district_factor29  0.833792   0.279451   2.984 0.002873 ** 
+district_factor30  0.395124   0.262240   1.507 0.131994    
+district_factor32  0.008921   0.259116   0.034 0.972536    
+district_factor33  1.916445   0.258425   7.416 1.60e-13 ***
+district_factor35  0.297156   0.283965   1.046 0.295443    
+district_factor36  1.295731   0.235894   5.493 4.31e-08 ***
+district_factor38  0.363585   0.257487   1.412 0.158046    
+district_factor39 -0.249485   0.297688  -0.838 0.402061    
+district_factor41 -0.660854   0.342853  -1.928 0.054017 .  
+district_factor42 -0.173448   0.260323  -0.666 0.505288    
+district_factor44 -0.069263   0.291005  -0.238 0.811889    
+district_factor46  0.919684   0.275608   3.337 0.000858 ***
+district_factor47  0.739523   0.264738   2.793 0.005251 ** 
+district_factor48  1.454307   0.293784   4.950 7.85e-07 ***
+district_factor49  0.175579   0.255015   0.689 0.491193    
+district_factor50 -1.447524   0.363538  -3.982 7.02e-05 ***
+district_factor51  0.668079   0.237939   2.808 0.005023 ** 
+district_factor52 -0.216660   0.265540  -0.816 0.414615    
+district_factor54  1.032644   0.312202   3.308 0.000953 ***
+district_factor55 -0.798048   0.291734  -2.736 0.006267 ** 
+district_factor56  1.217651   0.346095   3.518 0.000441 ***
+district_factor57 -1.304845   0.376029  -3.470 0.000528 ***
+district_factor58  1.270895   0.284342   4.470 8.15e-06 ***
+district_factor59  2.010661   0.365606   5.500 4.15e-08 ***
+district_factor61  0.856539   0.279731   3.062 0.002220 ** 
+district_factor64 -0.479496   0.313713  -1.528 0.126514    
+district_factor65 -0.041005   0.266879  -0.154 0.877900    
+district_factor67  4.111215   0.449948   9.137  < 2e-16 ***
+district_factor68  1.876926   0.279548   6.714 2.28e-11 ***
+district_factor69 -1.608920   0.415197  -3.875 0.000109 ***
+district_factor70 -1.162681   0.309280  -3.759 0.000174 ***
+district_factor72  0.567556   0.271448   2.091 0.036633 *  
+district_factor73  0.202717   0.280728   0.722 0.470286    
+district_factor75  0.787046   0.242382   3.247 0.001180 ** 
+district_factor76 -0.350877   0.269605  -1.301 0.193212    
+district_factor77 -0.777136   0.326136  -2.383 0.017246 *  
+district_factor78  0.038110   0.239570   0.159 0.873619    
+district_factor79  0.158520   0.277244   0.572 0.567524    
+district_factor81 -1.158993   0.355448  -3.261 0.001125 ** 
+district_factor82  0.103093   0.295403   0.349 0.727122    
+district_factor84  0.710297   0.294572   2.411 0.015961 *  
+district_factor85  0.008909   0.262998   0.034 0.972980    
+district_factor86  1.176214   0.283858   4.144 3.52e-05 ***
+district_factor87  0.160911   0.297052   0.542 0.588074    
+district_factor88 -0.179017   0.355698  -0.503 0.614804    
+district_factor89 -0.107243   0.292618  -0.366 0.714024    
+district_factor90  1.369055   0.225889   6.061 1.54e-09 ***
+district_factor91  1.083126   0.290787   3.725 0.000199 ***
+district_factor93  1.184571   0.310699   3.813 0.000140 ***
+district_factor94 -0.432438   0.341159  -1.268 0.205063    
+area_typeUrban     0.265664   0.088634   2.997 0.002748 ** 
+age_adjust        -0.007029   0.002114  -3.325 0.000896 ***
+sex_adjust2       -0.261930   0.057280  -4.573 5.02e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for quasibinomial family taken to be 0.9996723)
+
+Number of Fisher Scoring iterations: 5
+
+
+Call:
+svyglm(formula = interaction_formula, design = design64, family = quasibinomial())
+
+Survey design:
+subset(design, district_factor %in% common_districts)
+
+Coefficients:
+                                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)                         -0.827630   0.204773  -4.042 5.46e-05 ***
+wealth_factorSecond                 -0.167600   0.089904  -1.864 0.062402 .  
+wealth_factorMiddle                 -0.054079   0.095548  -0.566 0.571448    
+wealth_factorFourth                 -0.253105   0.107366  -2.357 0.018475 *  
+wealth_factorRichest                -0.090994   0.139960  -0.650 0.515657    
+area_typeUrban                      -0.162918   0.196984  -0.827 0.408276    
+district_factor3                     0.399834   0.262081   1.526 0.127225    
+district_factor4                     0.609579   0.265126   2.299 0.021570 *  
+district_factor6                     0.864071   0.293316   2.946 0.003248 ** 
+district_factor9                     0.320936   0.258995   1.239 0.215395    
+district_factor10                    0.377037   0.318473   1.184 0.236562    
+district_factor12                    1.381060   0.268747   5.139 2.96e-07 ***
+district_factor13                    1.515994   0.264315   5.736 1.08e-08 ***
+district_factor15                    1.139732   0.276884   4.116 3.97e-05 ***
+district_factor18                   -1.253409   0.320375  -3.912 9.37e-05 ***
+district_factor19                    1.159765   0.276191   4.199 2.77e-05 ***
+district_factor22                    0.445253   0.239566   1.859 0.063196 .  
+district_factor26                    3.500684   0.452891   7.730 1.52e-14 ***
+district_factor27                   -0.271105   0.299747  -0.904 0.365842    
+district_factor29                    0.828394   0.281257   2.945 0.003254 ** 
+district_factor30                    0.362782   0.265835   1.365 0.172467    
+district_factor32                    0.006218   0.259615   0.024 0.980892    
+district_factor33                    1.860477   0.261544   7.113 1.45e-12 ***
+district_factor35                    0.297664   0.287105   1.037 0.299933    
+district_factor36                    1.287552   0.239763   5.370 8.55e-08 ***
+district_factor38                    0.356516   0.256793   1.388 0.165150    
+district_factor39                   -0.269976   0.301183  -0.896 0.370127    
+district_factor41                   -0.667119   0.340428  -1.960 0.050141 .  
+district_factor42                   -0.166528   0.260694  -0.639 0.523017    
+district_factor44                   -0.059895   0.294211  -0.204 0.838698    
+district_factor46                    0.932511   0.279989   3.331 0.000879 ***
+district_factor47                    0.719068   0.266716   2.696 0.007062 ** 
+district_factor48                    1.484555   0.295120   5.030 5.22e-07 ***
+district_factor49                    0.164331   0.257752   0.638 0.523817    
+district_factor50                   -1.460900   0.365880  -3.993 6.71e-05 ***
+district_factor51                    0.670644   0.239145   2.804 0.005079 ** 
+district_factor52                   -0.202165   0.267087  -0.757 0.449161    
+district_factor54                    1.032087   0.311480   3.313 0.000934 ***
+district_factor55                   -0.809942   0.297141  -2.726 0.006457 ** 
+district_factor56                    1.242044   0.348772   3.561 0.000376 ***
+district_factor57                   -1.324481   0.378892  -3.496 0.000481 ***
+district_factor58                    1.252531   0.285182   4.392 1.17e-05 ***
+district_factor59                    2.009123   0.369836   5.432 6.06e-08 ***
+district_factor61                    0.876147   0.273182   3.207 0.001356 ** 
+district_factor64                   -0.472450   0.317271  -1.489 0.136578    
+district_factor65                   -0.046809   0.267952  -0.175 0.861336    
+district_factor67                    4.088110   0.451609   9.052  < 2e-16 ***
+district_factor68                    1.878892   0.279787   6.715 2.28e-11 ***
+district_factor69                   -1.597626   0.415715  -3.843 0.000124 ***
+district_factor70                   -1.193946   0.310310  -3.848 0.000122 ***
+district_factor72                    0.558251   0.274831   2.031 0.042329 *  
+district_factor73                    0.212000   0.283348   0.748 0.454407    
+district_factor75                    0.789356   0.243141   3.247 0.001183 ** 
+district_factor76                   -0.338355   0.272430  -1.242 0.214350    
+district_factor77                   -0.753326   0.320540  -2.350 0.018837 *  
+district_factor78                    0.037019   0.241971   0.153 0.878418    
+district_factor79                    0.155474   0.281156   0.553 0.580324    
+district_factor81                   -1.172535   0.357249  -3.282 0.001044 ** 
+district_factor82                    0.104493   0.297429   0.351 0.725375    
+district_factor84                    0.676826   0.295647   2.289 0.022139 *  
+district_factor85                    0.025686   0.265216   0.097 0.922853    
+district_factor86                    1.193092   0.286093   4.170 3.14e-05 ***
+district_factor87                    0.150155   0.296055   0.507 0.612067    
+district_factor88                   -0.198956   0.354799  -0.561 0.575011    
+district_factor89                   -0.120453   0.293768  -0.410 0.681818    
+district_factor90                    1.359048   0.229243   5.928 3.45e-09 ***
+district_factor91                    1.055032   0.294952   3.577 0.000354 ***
+district_factor93                    1.174378   0.308996   3.801 0.000148 ***
+district_factor94                   -0.433744   0.342318  -1.267 0.205238    
+age_adjust                          -0.008808   0.002157  -4.083 4.58e-05 ***
+sex_adjust2                         -0.267826   0.057562  -4.653 3.43e-06 ***
+wealth_factorSecond:area_typeUrban   0.610711   0.252462   2.419 0.015629 *  
+wealth_factorMiddle:area_typeUrban   0.424019   0.241907   1.753 0.079748 .  
+wealth_factorFourth:area_typeUrban   0.775236   0.244965   3.165 0.001570 ** 
+wealth_factorRichest:area_typeUrban  0.235317   0.255416   0.921 0.356973    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for quasibinomial family taken to be 0.9996538)
+
+Number of Fisher Scoring iterations: 5
+
+
+Call:
+svyglm(formula = interaction_formula, design = design, family = quasibinomial())
+
+Survey design:
+svydesign(ids = ~PSU, strata = ~stratum, weights = ~chblweight, 
+    data = df, nest = TRUE)
+
+Coefficients:
+                                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)                         -0.906481   0.203405  -4.457 8.66e-06 ***
+wealth_factorSecond                 -0.167530   0.089953  -1.862 0.062650 .  
+wealth_factorMiddle                 -0.054268   0.095468  -0.568 0.569778    
+wealth_factorFourth                 -0.253535   0.107407  -2.361 0.018319 *  
+wealth_factorRichest                -0.092310   0.139896  -0.660 0.509408    
+area_typeUrban                      -0.176835   0.196321  -0.901 0.367801    
+district_factor3                     0.402311   0.262733   1.531 0.125821    
+district_factor4                     0.618073   0.264587   2.336 0.019563 *  
+district_factor6                     0.867866   0.293747   2.954 0.003158 ** 
+district_factor9                     0.322149   0.257921   1.249 0.211762    
+district_factor10                    0.387720   0.318507   1.217 0.223591    
+district_factor12                    1.386698   0.267511   5.184 2.33e-07 ***
+district_factor13                    1.521539   0.262873   5.788 7.92e-09 ***
+district_factor15                    1.143715   0.278598   4.105 4.16e-05 ***
+district_factor16                    1.289795   0.320800   4.021 5.96e-05 ***
+district_factor18                   -1.252630   0.318808  -3.929 8.73e-05 ***
+district_factor19                    1.174167   0.275471   4.262 2.09e-05 ***
+district_factor20                    3.474348   0.547802   6.342 2.63e-10 ***
+district_factor22                    0.445850   0.239797   1.859 0.063093 .  
+district_factor25                    3.645338   0.395309   9.221  < 2e-16 ***
+district_factor26                    3.520399   0.452302   7.783 9.89e-15 ***
+district_factor27                   -0.265662   0.297817  -0.892 0.372454    
+district_factor29                    0.830158   0.281079   2.953 0.003169 ** 
+district_factor30                    0.374145   0.267025   1.401 0.161277    
+district_factor32                    0.010777   0.259148   0.042 0.966832    
+district_factor33                    1.878870   0.262381   7.161 1.02e-12 ***
+district_factor35                    0.307580   0.286212   1.075 0.282621    
+district_factor36                    1.301892   0.238849   5.451 5.46e-08 ***
+district_factor38                    0.367046   0.253914   1.446 0.148415    
+district_factor39                   -0.272066   0.299667  -0.908 0.364013    
+district_factor41                   -0.668349   0.339735  -1.967 0.049252 *  
+district_factor42                   -0.168202   0.260193  -0.646 0.518040    
+district_factor44                   -0.041247   0.294719  -0.140 0.888707    
+district_factor46                    0.941553   0.278501   3.381 0.000733 ***
+district_factor47                    0.731305   0.264372   2.766 0.005709 ** 
+district_factor48                    1.489324   0.293981   5.066 4.33e-07 ***
+district_factor49                    0.177363   0.257170   0.690 0.490457    
+district_factor50                   -1.453904   0.366168  -3.971 7.35e-05 ***
+district_factor51                    0.678503   0.237808   2.853 0.004361 ** 
+district_factor52                   -0.189111   0.266669  -0.709 0.478285    
+district_factor54                    1.047796   0.312084   3.357 0.000797 ***
+district_factor55                   -0.806693   0.296930  -2.717 0.006633 ** 
+district_factor56                    1.252184   0.347158   3.607 0.000315 ***
+district_factor57                   -1.325472   0.378330  -3.503 0.000466 ***
+district_factor58                    1.269577   0.283227   4.483 7.67e-06 ***
+district_factor59                    2.020201   0.371888   5.432 6.05e-08 ***
+district_factor61                    0.887192   0.272219   3.259 0.001131 ** 
+district_factor64                   -0.461508   0.318280  -1.450 0.147170    
+district_factor65                   -0.043962   0.267386  -0.164 0.869416    
+district_factor67                    4.118275   0.451235   9.127  < 2e-16 ***
+district_factor68                    1.890803   0.280797   6.734 2.00e-11 ***
+district_factor69                   -1.591212   0.415747  -3.827 0.000132 ***
+district_factor70                   -1.188989   0.309670  -3.840 0.000126 ***
+district_factor72                    0.569569   0.273159   2.085 0.037150 *  
+district_factor73                    0.221006   0.282603   0.782 0.434259    
+district_factor75                    0.800431   0.242123   3.306 0.000959 ***
+district_factor76                   -0.323511   0.271285  -1.193 0.233163    
+district_factor77                   -0.747112   0.318755  -2.344 0.019156 *  
+district_factor78                    0.053914   0.241308   0.223 0.823223    
+district_factor79                    0.168432   0.280423   0.601 0.548131    
+district_factor81                   -1.171499   0.356525  -3.286 0.001029 ** 
+district_factor82                    0.117145   0.297128   0.394 0.693420    
+district_factor84                    0.677699   0.294916   2.298 0.021639 *  
+district_factor85                    0.029627   0.264475   0.112 0.910813    
+district_factor86                    1.191377   0.285099   4.179 3.02e-05 ***
+district_factor87                    0.161941   0.294796   0.549 0.582820    
+district_factor88                   -0.199283   0.354979  -0.561 0.574575    
+district_factor89                   -0.115755   0.292729  -0.395 0.692553    
+district_factor90                    1.359967   0.228494   5.952 2.98e-09 ***
+district_factor91                    1.063552   0.295869   3.595 0.000330 ***
+district_factor93                    1.183730   0.307865   3.845 0.000123 ***
+district_factor94                   -0.426429   0.342012  -1.247 0.212567    
+age_adjust                          -0.007070   0.002116  -3.340 0.000848 ***
+sex_adjust2                         -0.254215   0.057313  -4.436 9.54e-06 ***
+wealth_factorSecond:area_typeUrban   0.648492   0.251570   2.578 0.009995 ** 
+wealth_factorMiddle:area_typeUrban   0.467369   0.238789   1.957 0.050418 .  
+wealth_factorFourth:area_typeUrban   0.932671   0.242320   3.849 0.000121 ***
+wealth_factorRichest:area_typeUrban  0.082182   0.252952   0.325 0.745287    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for quasibinomial family taken to be 0.9971071)
+
+Number of Fisher Scoring iterations: 5
+
