@@ -1,0 +1,159 @@
+Area,Feature,Feature_Type,Category,N,Weighted_Prevalence_Pct,Weighted_Group_Share_Pct
+Rural,child_age_months,Numeric_Quartile,"(11.999, 26.0]",2067,38.42236061489193,25.730759674722634
+Rural,child_age_months,Numeric_Quartile,"(26.0, 38.0]",2070,32.16179050174264,25.813409946416854
+Rural,child_age_months,Numeric_Quartile,"(38.0, 49.0]",1989,33.46553919981547,24.603883220485447
+Rural,child_age_months,Numeric_Quartile,"(49.0, 59.0]",1856,30.88902183915167,23.851947158375065
+Rural,mother_education_ord,Numeric_Quartile,"(-0.001, 1.0]",2105,38.00818812240265,26.401361365469604
+Rural,mother_education_ord,Numeric_Quartile,"(1.0, 2.0]",2195,33.811067303906,27.35589637073415
+Rural,mother_education_ord,Numeric_Quartile,"(2.0, 3.0]",2273,33.131862323633776,29.054745621960038
+Rural,mother_education_ord,Numeric_Quartile,"(3.0, 5.0]",1407,28.292681796016677,17.147460192603955
+Rural,sleeping_rooms_capped,Numeric_Quartile,"(0.999, 2.0]",5773,34.68490391551416,73.33524445917644
+Rural,sleeping_rooms_capped,Numeric_Quartile,"(2.0, 3.0]",1610,31.48777175190613,19.28148716042271
+Rural,sleeping_rooms_capped,Numeric_Quartile,"(3.0, 4.0]",599,30.911861634018095,7.383268380400855
+Rural,outdoor_hours,Numeric_Quartile,"(-0.001, 1.0]",2139,37.77455926579013,32.29599524432438
+Rural,outdoor_hours,Numeric_Quartile,"(1.0, 3.0]",2689,31.504920962796223,30.06485228674136
+Rural,outdoor_hours,Numeric_Quartile,"(3.0, 5.0]",1601,29.410323193912326,18.86287693135867
+Rural,outdoor_hours,Numeric_Quartile,"(5.0, 20.0]",1553,34.99450438529299,18.776275537575593
+Rural,zero_outdoor_flag,Numeric_Quartile,"(-0.001, 1.0]",7982,33.78987545013747,100.0
+Rural,pica_freq_ord,Numeric_Quartile,"(0.999, 4.0]",7980,33.76503311037158,99.9624936178993
+Rural,contact_surma_ord,Numeric_Quartile,"(0.999, 2.0]",6902,32.673907343921485,85.78564024959437
+Rural,contact_surma_ord,Numeric_Quartile,"(2.0, 4.0]",1080,40.52489835450254,14.21435975040563
+Rural,amulet_mouth_ord,Numeric_Quartile,"(0.999, 4.0]",7975,33.78945166167477,99.95498707568865
+Rural,nearby_lead_count,Numeric_Quartile,"(-0.001, 2.0]",6754,32.08034647836279,84.3846482374622
+Rural,nearby_lead_count,Numeric_Quartile,"(2.0, 6.0]",1228,43.02809199041683,15.615351762537806
+Rural,nearby_battery_any,Numeric_Quartile,"(-0.001, 1.0]",7982,33.78987545013747,100.0
+Rural,contact_lead_count,Numeric_Quartile,"(-0.001, 6.0]",7982,33.78987545013747,100.0
+Rural,contact_battery_any,Numeric_Quartile,"(-0.001, 1.0]",7982,33.78987545013747,100.0
+Rural,child_sex,Categorical,Female,3788,31.329838306242547,47.36472614484918
+Rural,child_sex,Categorical,Male,4194,36.003580767742434,52.63527385515082
+Rural,floor_group,Categorical,Finished_Cement,2918,36.54912066384953,39.46353411353541
+Rural,floor_group,Categorical,Finished_Tiles_Other,332,50.383068907674314,5.309630815140016
+Rural,floor_group,Categorical,Natural_Earth_Dung,4660,30.010012036879864,54.51983169327925
+Rural,floor_group,Categorical,Rudimentary_Other,72,46.63877896860748,0.707003378045335
+Rural,wall_group,Categorical,Bricks,839,18.555332725756017,8.81158259839782
+Rural,wall_group,Categorical,Cement_Concrete,2107,38.18833336384812,28.85733759477772
+Rural,wall_group,Categorical,Natural_Mud_Bamboo,841,22.93191617378796,8.876557427732473
+Rural,wall_group,Categorical,Other_Wood,73,23.167564430945905,0.6494499223017268
+Rural,wall_group,Categorical,Tin,4122,35.88423115570743,52.80507245679026
+Rural,interior_paint,Categorical,Good_Paint,2045,39.81333002341163,28.209695394046484
+Rural,interior_paint,Categorical,No_Paint,5069,30.64188350449169,59.808077337093884
+Rural,interior_paint,Categorical,Peeling_Paint,868,35.32177153238718,11.982227268859639
+Rural,water_source_group,Categorical,Other_Water_Source,219,27.993620783349588,2.09498772588492
+Rural,water_source_group,Categorical,Piped_Dwelling_Yard,748,52.82912568023556,12.58628970853786
+Rural,water_source_group,Categorical,Piped_Shared_Public,173,37.501427708916175,2.23127516900291
+Rural,water_source_group,Categorical,Tubewell_Deep,2083,38.090021719435526,22.56674607366677
+Rural,water_source_group,Categorical,Tubewell_Shallow,4759,28.290728333468003,60.52070132290754
+Rural,nearby_make_battery,Categorical,No,7264,32.61768588025814,89.23246546981889
+Rural,nearby_make_battery,Categorical,Not_Sure,301,41.42255265221372,4.567919733409337
+Rural,nearby_make_battery,Categorical,Yes,417,45.037656287189265,6.1996147967717725
+Rural,nearby_melt_battery,Categorical,No,7158,32.13869870153304,88.29879598140816
+Rural,nearby_melt_battery,Categorical,Not_Sure,378,41.765429241572896,5.3204195918393475
+Rural,nearby_melt_battery,Categorical,Yes,446,49.98907907362569,6.380784426752508
+Rural,nearby_break_battery,Categorical,No,6551,31.91791755746326,81.64110270000268
+Rural,nearby_break_battery,Categorical,Not_Sure,342,43.15015461177795,4.38771459927657
+Rural,nearby_break_battery,Categorical,Yes,1089,41.789088933280624,13.971182700720753
+Rural,nearby_jewelry,Categorical,No,5121,32.79161146942195,63.29562838331856
+Rural,nearby_jewelry,Categorical,Not_Sure,196,45.48109895982179,2.774670398200667
+Rural,nearby_jewelry,Categorical,Yes,2665,34.69605655567597,33.929701218480766
+Rural,nearby_ewaste,Categorical,No,6579,31.99472891245687,81.476153444181
+Rural,nearby_ewaste,Categorical,Not_Sure,331,41.09576827557687,4.339163055281808
+Rural,nearby_ewaste,Categorical,Yes,1072,41.86620471899437,14.184683500537213
+Rural,nearby_auto_repair,Categorical,No,4949,32.56234128712966,61.48590294256158
+Rural,nearby_auto_repair,Categorical,Not_Sure,257,42.600409817982225,3.5831495359778534
+Rural,nearby_auto_repair,Categorical,Yes,2776,35.04682916565127,34.93094752146057
+Rural,contact_make_battery,Categorical,No,7748,33.469267095627316,97.07448784120673
+Rural,contact_make_battery,Categorical,Not_Sure,117,38.07478073398722,1.202780605898919
+Rural,contact_make_battery,Categorical,Yes,117,48.864244288699396,1.722731552894348
+Rural,contact_melt_battery,Categorical,No,7799,33.44023344837405,97.79255003871677
+Rural,contact_melt_battery,Categorical,Not_Sure,124,41.70174231187039,1.1705652745651163
+Rural,contact_melt_battery,Categorical,Yes,59,57.834040309654576,1.0368846867181245
+Rural,contact_break_battery,Categorical,No,7742,33.57431578610861,97.2294399530917
+Rural,contact_break_battery,Categorical,Not_Sure,120,34.56328968294979,1.1942455994789203
+Rural,contact_break_battery,Categorical,Yes,120,46.49996568534698,1.5763144474293775
+Rural,contact_jewelry,Categorical,No,7535,33.36918010232395,94.17368800817495
+Rural,contact_jewelry,Categorical,Not_Sure,105,46.47111589856491,1.1960270049090354
+Rural,contact_jewelry,Categorical,Yes,342,39.07061442592618,4.630284986916022
+Rural,contact_ewaste,Categorical,No,7650,33.624141348446194,96.0202731299493
+Rural,contact_ewaste,Categorical,Not_Sure,174,34.38239970651053,2.024141748559476
+Rural,contact_ewaste,Categorical,Yes,158,41.3142120107285,1.9555851214912383
+Rural,contact_auto_repair,Categorical,No,7465,33.54664951585166,92.95774690712193
+Rural,contact_auto_repair,Categorical,Not_Sure,112,33.60007992585756,1.2013098452454427
+Rural,contact_auto_repair,Categorical,Yes,405,37.69981552389981,5.840943247632634
+Urban,child_age_months,Numeric_Quartile,"(11.999, 27.0]",682,51.442861638242334,26.54964352197613
+Urban,child_age_months,Numeric_Quartile,"(27.0, 38.0]",639,50.56961428871364,23.994234019120892
+Urban,child_age_months,Numeric_Quartile,"(38.0, 49.0]",685,48.17904723789345,26.420658606487525
+Urban,child_age_months,Numeric_Quartile,"(49.0, 59.0]",634,49.538886090625915,23.03546385241546
+Urban,mother_education_ord,Numeric_Quartile,"(-0.001, 1.0]",694,59.93829220454828,26.95332147660396
+Urban,mother_education_ord,Numeric_Quartile,"(1.0, 2.0]",658,52.44712089081895,25.58710312139923
+Urban,mother_education_ord,Numeric_Quartile,"(2.0, 3.0]",653,45.46807663821056,24.33468935357374
+Urban,mother_education_ord,Numeric_Quartile,"(3.0, 5.0]",634,40.41735038857638,22.99222235011065
+Urban,sleeping_rooms_capped,Numeric_Quartile,"(0.999, 2.0]",1988,52.03316189862394,78.25398988114243
+Urban,sleeping_rooms_capped,Numeric_Quartile,"(2.0, 4.0]",652,42.372814456464226,21.746010118857562
+Urban,outdoor_hours,Numeric_Quartile,"(-0.001, 1.0]",784,54.751671072678455,35.31092942781486
+Urban,outdoor_hours,Numeric_Quartile,"(1.0, 2.0]",628,45.351540709046,22.381584373062363
+Urban,outdoor_hours,Numeric_Quartile,"(2.0, 4.0]",676,46.736898712255844,23.016122992419177
+Urban,outdoor_hours,Numeric_Quartile,"(4.0, 12.0]",552,50.2384527766833,19.291363206703597
+Urban,zero_outdoor_flag,Numeric_Quartile,"(-0.001, 1.0]",2640,49.93242176633509,100.0
+Urban,pica_freq_ord,Numeric_Quartile,"(0.999, 4.0]",2640,49.93242176633509,100.0
+Urban,contact_surma_ord,Numeric_Quartile,"(0.999, 2.0]",2222,47.69645785780066,81.27127486932389
+Urban,contact_surma_ord,Numeric_Quartile,"(2.0, 4.0]",418,59.63514505051355,18.728725130676107
+Urban,amulet_mouth_ord,Numeric_Quartile,"(0.999, 4.0]",2640,49.93242176633509,100.0
+Urban,nearby_lead_count,Numeric_Quartile,"(-0.001, 2.0]",1828,46.22816212113455,65.99617553368695
+Urban,nearby_lead_count,Numeric_Quartile,"(2.0, 3.0]",425,51.87061219722771,16.901277866763184
+Urban,nearby_lead_count,Numeric_Quartile,"(3.0, 6.0]",387,62.31122591128981,17.10254659954987
+Urban,nearby_battery_any,Numeric_Quartile,"(-0.001, 1.0]",2640,49.93242176633509,100.0
+Urban,contact_lead_count,Numeric_Quartile,"(-0.001, 6.0]",2640,49.93242176633509,100.0
+Urban,contact_battery_any,Numeric_Quartile,"(-0.001, 1.0]",2640,49.93242176633509,100.0
+Urban,child_sex,Categorical,Female,1260,48.429360007439186,47.663408999432356
+Urban,child_sex,Categorical,Male,1380,51.301273768271635,52.33659100056765
+Urban,floor_group,Categorical,Finished_Cement,1403,54.77499527638685,57.573205190786986
+Urban,floor_group,Categorical,Finished_Tiles_Other,341,56.78608439726377,15.585056265113188
+Urban,floor_group,Categorical,Natural_Earth_Dung,877,34.68693992037487,26.214276848949655
+Urban,wall_group,Categorical,Bricks,209,43.5374900513916,7.020028113198026
+Urban,wall_group,Categorical,Cement_Concrete,1236,56.43969438642997,54.21720604593647
+Urban,wall_group,Categorical,Natural_Mud_Bamboo,199,26.320972738134827,4.686762699954641
+Urban,wall_group,Categorical,Tin,971,44.466445292919985,33.62447688097126
+Urban,interior_paint,Categorical,Good_Paint,1047,55.121354945786926,44.849704893987955
+Urban,interior_paint,Categorical,No_Paint,1218,41.201037922368954,39.42263824744792
+Urban,interior_paint,Categorical,Peeling_Paint,375,57.02133945254084,15.727656858564126
+Urban,water_source_group,Categorical,Other_Water_Source,115,58.89457185923496,3.4356415826640028
+Urban,water_source_group,Categorical,Piped_Dwelling_Yard,796,67.07609048648602,40.06650037557716
+Urban,water_source_group,Categorical,Piped_Shared_Public,114,58.24509543340876,4.137727541971193
+Urban,water_source_group,Categorical,Tubewell_Deep,550,40.92012686414868,17.192787993005783
+Urban,water_source_group,Categorical,Tubewell_Shallow,1065,32.95284340255286,35.167342506781864
+Urban,nearby_make_battery,Categorical,No,2159,45.86008884810453,77.6153827419264
+Urban,nearby_make_battery,Categorical,Not_Sure,205,65.4839739067657,9.369126707710349
+Urban,nearby_make_battery,Categorical,Yes,276,63.022302238876904,13.015490550363252
+Urban,nearby_melt_battery,Categorical,No,2147,45.88658217905998,77.84389812440577
+Urban,nearby_melt_battery,Categorical,Not_Sure,218,65.69332128498003,10.391139070682403
+Urban,nearby_melt_battery,Categorical,Yes,275,62.781610360380405,11.764962804911827
+Urban,nearby_break_battery,Categorical,No,1777,45.409059102641606,64.19427877796306
+Urban,nearby_break_battery,Categorical,Not_Sure,160,64.5088778502819,7.193514513453696
+Urban,nearby_break_battery,Categorical,Yes,703,56.416299690952634,28.61220670858323
+Urban,nearby_jewelry,Categorical,No,1117,42.96366276237923,39.335098432831366
+Urban,nearby_jewelry,Categorical,Not_Sure,67,61.07682021141706,2.351902189345348
+Urban,nearby_jewelry,Categorical,Yes,1456,54.183725745180645,58.31299937782328
+Urban,nearby_ewaste,Categorical,No,1927,45.86244608255423,68.7006535638494
+Urban,nearby_ewaste,Categorical,Not_Sure,173,62.030542974793775,7.383723598463458
+Urban,nearby_ewaste,Categorical,Yes,540,57.88876092137898,23.91562283768716
+Urban,nearby_auto_repair,Categorical,No,1229,41.512463743061524,41.924479269033604
+Urban,nearby_auto_repair,Categorical,Not_Sure,83,51.94608157369219,3.189105246196655
+Urban,nearby_auto_repair,Categorical,Yes,1328,56.24692745004728,54.88641548476975
+Urban,contact_make_battery,Categorical,No,2516,49.45525359074523,95.33112425134736
+Urban,contact_make_battery,Categorical,Not_Sure,50,56.93571291839072,1.4643261845092952
+Urban,contact_make_battery,Categorical,Yes,74,60.92737607083072,3.2045495641433597
+Urban,contact_melt_battery,Categorical,No,2534,49.53633804207871,96.24557465144504
+Urban,contact_melt_battery,Categorical,Not_Sure,53,52.9454605916514,1.4233798369160966
+Urban,contact_melt_battery,Categorical,Yes,53,64.44634128031014,2.331045511638868
+Urban,contact_break_battery,Categorical,No,2498,49.20317104100236,94.67509637578753
+Urban,contact_break_battery,Categorical,Not_Sure,53,59.062253398022754,1.6022671106105615
+Urban,contact_break_battery,Categorical,Yes,89,64.54933468687025,3.722636513601893
+Urban,contact_jewelry,Categorical,No,2411,49.564471373637204,91.62571385226308
+Urban,contact_jewelry,Categorical,Not_Sure,45,67.9949321460349,1.3706309714817078
+Urban,contact_jewelry,Categorical,Yes,184,51.211279879510585,7.003655176255229
+Urban,contact_ewaste,Categorical,No,2468,49.2638386731691,93.73731161698889
+Urban,contact_ewaste,Categorical,Not_Sure,75,46.79394028791174,2.40641280642709
+Urban,contact_ewaste,Categorical,Yes,97,68.14265139690751,3.856275576584009
+Urban,contact_auto_repair,Categorical,No,2355,48.52725193784607,87.44404215336208
+Urban,contact_auto_repair,Categorical,Not_Sure,45,62.571282969365384,1.2728708058506117
+Urban,contact_auto_repair,Categorical,Yes,240,59.39668379714894,11.28308704078731

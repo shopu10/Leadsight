@@ -77,3 +77,49 @@ national discrimination in this experiment.
 - Feature ablation and permutation importance.
 - Risk profile discovery.
 - PSU-aware uncertainty intervals.
+
+
+<!-- BEGIN F-03 -->
+
+## F-03: Urban-rural childhood lead risk patterns
+
+Status: Exploratory; formal interaction testing pending.
+
+### Weighted prevalence
+
+| Area | Children | PSUs | Districts | Unweighted_Prevalence_Pct | Weighted_Prevalence_Pct | Weighted_Population_Share_Pct |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rural | 7982 | 2199 | 64 | 28.6520 | 33.7899 | 70.7308 |
+| Urban | 2640 | 786 | 67 | 40.9091 | 49.9324 | 29.2692 |
+
+### Predictive performance
+
+| Area | Model | N | Weighted_ROC_AUC | Weighted_PR_AUC | Weighted_Brier | Weighted_ECE |
+| --- | --- | --- | --- | --- | --- | --- |
+| Urban | Geographic_Only | 2640 | 0.7643 | 0.7606 | 0.1945 | 0.0477 |
+| Urban | Household_Only | 2640 | 0.7316 | 0.7256 | 0.2101 | 0.0206 |
+| Urban | Combined | 2640 | 0.7871 | 0.8029 | 0.1876 | 0.0354 |
+| Rural | Geographic_Only | 7982 | 0.7134 | 0.5694 | 0.1920 | 0.0194 |
+| Rural | Household_Only | 7982 | 0.6498 | 0.4925 | 0.2089 | 0.0210 |
+| Rural | Combined | 7982 | 0.7208 | 0.5923 | 0.1906 | 0.0192 |
+
+### Interpretation
+
+Urban children had higher weighted elevated-BLL prevalence
+than rural children in this analytical cohort.
+
+The combined model produced the highest weighted ROC-AUC
+in both subgroups.
+
+Household-only prediction also performed better in the
+urban subgroup than the rural subgroup.
+
+These findings require formal statistical testing before
+claiming that risk relationships differ between areas.
+
+Source: urban_rural_research_summary.json
+
+Limitations: No design-based confidence intervals or formal
+interaction tests have yet been conducted.
+
+<!-- END F-03 -->
