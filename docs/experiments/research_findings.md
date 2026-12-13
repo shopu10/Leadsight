@@ -123,3 +123,48 @@ Limitations: No design-based confidence intervals or formal
 interaction tests have yet been conducted.
 
 <!-- END F-03 -->
+
+
+<!-- BEGIN F-04 -->
+
+## F-04: Urban-rural interaction analysis
+
+Status: Exploratory; not robust across population definitions.
+
+### Primary analysis: 64 matched districts
+
+| Feature | Interaction_p | Interaction_p_BH |
+| --- | --- | --- |
+| battery_factor | 0.4258 | 0.7055 |
+| ewaste_factor | 0.2399 | 0.7055 |
+| paint_factor | 0.5879 | 0.7055 |
+| wall_factor | 0.4733 | 0.7055 |
+| education_factor | 0.2649 | 0.7055 |
+| water_factor | 0.8271 | 0.8271 |
+
+### Sensitivity analysis: all 67 geographic units
+
+| Feature | Interaction_p | Interaction_p_BH |
+| --- | --- | --- |
+| battery_factor | 0.5342 | 0.6060 |
+| ewaste_factor | 0.6060 | 0.6060 |
+| paint_factor | 0.1199 | 0.3597 |
+| wall_factor | 0.2788 | 0.5575 |
+| education_factor | 0.0057 | 0.0340 |
+| water_factor | 0.5714 | 0.6060 |
+
+### Interpretation
+
+No interaction survived multiple-testing correction in the primary
+64-district analysis.
+
+Maternal education showed a sensitivity-only interaction signal
+in the all-67-unit analysis (BH-adjusted p = 0.0340).
+
+This result requires further investigation before substantive
+interpretation. In particular, we need to examine the influence
+of the three additional city-corporation geographic units.
+
+Full results: urban_rural_interactions_report.md
+
+<!-- END F-04 -->
