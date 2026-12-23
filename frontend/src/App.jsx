@@ -34,7 +34,7 @@ export default function App() {
   const [themeMode, setThemeMode] = useState(() => {
     try {
       const saved = localStorage.getItem("leadsight_theme_mode");
-      return saved === "anatomical" ? "anatomical" : "clinical";
+      return (saved === "dark" || saved === "anatomical") ? "dark" : "clinical";
     } catch {
       return "clinical";
     }
@@ -78,17 +78,17 @@ export default function App() {
     setShowCover(true);
   };
 
-  const isAnat = themeMode === "anatomical";
+  const isDark = themeMode === "dark";
 
   return (
     <div className="min-h-screen institutional-canvas flex flex-col">
       {showCover && <CoverGate health={health} onEnter={handleEnterDashboard} />}
 
-      {/* Executive Top Header (adapts cleanly between Clinical Navy & Anatomical Umber) */}
+      {/* Executive Top Header (adapts cleanly between Clinical Navy & Black and Gold) */}
       <header
         className={`sticky top-0 z-30 shadow-sm border-b ${
-          isAnat
-            ? "bg-[#1F1A17] text-[#F5EDE2] border-[#382F29]"
+          isDark
+            ? "bg-[#000000] text-[#FFE184] border-[#9E781C]"
             : "bg-[#0B1924] text-white border-slate-800"
         }`}
       >
@@ -96,8 +96,8 @@ export default function App() {
           <div className="flex items-center gap-3.5">
             <div
               className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm ring-1 ring-white/15 ${
-                isAnat
-                  ? "bg-gradient-to-br from-[#8E282C] to-[#5E1A1D]"
+                isDark
+                  ? "bg-gradient-to-br from-[#FFCF40] to-[#806100]"
                   : "bg-gradient-to-br from-teal-500 to-teal-700"
               }`}
             >
@@ -110,15 +110,15 @@ export default function App() {
                 </h1>
                 <span
                   className={`hidden sm:inline-block text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
-                    isAnat
-                      ? "bg-[#D8C3AD]/15 text-[#E8D5C1] border-[#D8C3AD]/30"
+                    isDark
+                      ? "bg-[#FFCF40]/15 text-[#FFE184] border-[#FFCF40]/30"
                       : "bg-teal-500/15 text-teal-300 border-teal-500/30"
                   }`}
                 >
                   MICS 2025
                 </span>
               </div>
-              <p className={`text-[11px] mt-0.5 ${isAnat ? "text-[#B6A696]" : "text-slate-400"}`}>
+              <p className={`text-[11px] mt-0.5 ${isDark ? "text-[#DFC275]" : "text-slate-400"}`}>
                 Pediatric Lead Exposure Risk Intelligence · Target ≥ 5 µg/dL
               </p>
             </div>
@@ -130,11 +130,11 @@ export default function App() {
               <span>Non-Diagnostic Screening Tool</span>
             </div>
 
-            {/* Clean 2-Mode Theme Switcher: Clinical | Anatomical */}
+            {/* Clean 2-Mode Theme Switcher: Clinical | Dark */}
             <div
               className={`inline-flex items-center p-0.5 rounded-full border text-[11px] font-semibold ${
-                isAnat
-                  ? "bg-[#2C2521] border-[#453B34]"
+                isDark
+                  ? "bg-[#090805] border-[#D5A629]"
                   : "bg-white/8 border-white/15"
               }`}
               role="group"
@@ -142,25 +142,27 @@ export default function App() {
             >
               <button
                 type="button"
+                aria-pressed={themeMode === "clinical"}
                 onClick={() => setThemeMode("clinical")}
                 className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
-                  !isAnat
+                  !isDark
                     ? "bg-white text-slate-900 shadow-xs"
-                    : "text-[#C5B6A6] hover:text-white"
+                    : "text-[#FFE184] hover:text-white"
                 }`}
               >
                 Clinical
               </button>
               <button
                 type="button"
-                onClick={() => setThemeMode("anatomical")}
+                aria-pressed={themeMode === "dark"}
+                onClick={() => setThemeMode("dark")}
                 className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
-                  isAnat
-                    ? "bg-[#E6D5C1] text-[#211B17] shadow-xs"
+                  isDark
+                    ? "bg-[#FFCF40] text-[#0B0902] shadow-xs"
                     : "text-slate-300 hover:text-white"
                 }`}
               >
-                Anatomical
+                Dark
               </button>
             </div>
 
@@ -169,19 +171,19 @@ export default function App() {
               onClick={handleReplayCover}
               title="Reopen presentation cover screen"
               className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${
-                isAnat
-                  ? "bg-[#2C2521] hover:bg-[#3A312C] text-[#EDE2D4] border-[#453B34]"
+                isDark
+                  ? "bg-[#090805] hover:bg-[#211907] text-[#EDE2D4] border-[#D5A629]"
                   : "bg-white/8 hover:bg-white/15 text-slate-200 border-white/15"
               }`}
             >
-              <RotateCcw className={`w-3 h-3 ${isAnat ? "text-[#D9888B]" : "text-teal-300"}`} />
+              <RotateCcw className={`w-3 h-3 ${isDark ? "text-[#FFCF40]" : "text-teal-300"}`} />
               <span>Cover</span>
             </button>
 
             <div
               className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border tabular-nums ${
-                isAnat
-                  ? "bg-[#28211D] border-[#3F352F]"
+                isDark
+                  ? "bg-[#080807] border-[#9E781C]"
                   : "bg-white/5 border-white/10"
               }`}
             >
@@ -207,8 +209,8 @@ export default function App() {
         {/* Navigation Rail */}
         <div
           className={`border-b ${
-            isAnat
-              ? "bg-[#EFE5D8] border-[#CBBBA5] text-[#211B17]"
+            isDark
+              ? "bg-[#080807] border-[#D5A629] text-[#FFE184]"
               : "bg-white border-slate-200/90 text-slate-900"
           }`}
         >
@@ -218,25 +220,26 @@ export default function App() {
               return (
                 <button
                   key={id}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setActiveTab(id)}
                   className={`relative flex items-center gap-2 px-3.5 py-3 text-xs sm:text-[13px] font-semibold transition cursor-pointer whitespace-nowrap border-b-2 ${
                     active
-                      ? isAnat
-                        ? "border-[#8E282C] text-[#6E1D20] bg-[#E5D7C6]/65"
+                      ? isDark
+                        ? "border-[#FFCF40] text-[#FFCF40] bg-[#302305]/65"
                         : "border-teal-700 text-teal-800 bg-teal-50/40"
-                      : isAnat
-                        ? "border-transparent text-[#6A5D52] hover:text-[#211B17] hover:bg-[#E7DAC9]/50"
+                      : isDark
+                        ? "border-transparent text-[#DFC275] hover:text-[#FFE184] hover:bg-[#211907]/50"
                         : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50/70"
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 ${
                       active
-                        ? isAnat
-                          ? "text-[#8E282C]"
+                        ? isDark
+                          ? "text-[#FFCF40]"
                           : "text-teal-700"
-                        : isAnat
-                          ? "text-[#8D7E71]"
+                        : isDark
+                          ? "text-[#DFC275]"
                           : "text-slate-400"
                     }`}
                   />
@@ -244,11 +247,11 @@ export default function App() {
                   <span
                     className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
                       active
-                        ? isAnat
-                          ? "bg-[#8E282C]/15 text-[#751F23]"
+                        ? isDark
+                          ? "bg-[#FFCF40]/15 text-[#FFCF40]"
                           : "bg-teal-100/80 text-teal-800"
-                        : isAnat
-                          ? "bg-[#E2D4C2] text-[#7A6C60]"
+                        : isDark
+                          ? "bg-[#141209] text-[#DFC275]"
                           : "bg-slate-100 text-slate-400"
                     }`}
                   >
@@ -320,14 +323,14 @@ export default function App() {
 
       <footer
         className={`border-t mt-8 ${
-          isAnat
-            ? "border-[#CBBBA5] bg-[#EFE5D8] text-[#66594E]"
+          isDark
+            ? "border-[#D5A629] bg-[#080807] text-[#DFC275]"
             : "border-slate-200/90 bg-white/80 text-slate-500"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span>
-            <strong className={isAnat ? "text-[#211B17]" : "text-slate-700"}>LeadSight Bangladesh</strong> · Statistical Risk Triage (MICS 2025, n = 10,622 · 15 Parent-Accessible Features)
+            <strong className={isDark ? "text-[#FFE184]" : "text-slate-700"}>LeadSight Bangladesh</strong> · Statistical Risk Triage (MICS 2025, n = 10,622 · 15 Parent-Accessible Features)
           </span>
           <span className="font-mono">
             Non-Diagnostic · Confirm elevated risk with clinical venous BLL testing
